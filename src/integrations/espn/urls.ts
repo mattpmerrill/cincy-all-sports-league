@@ -15,8 +15,14 @@ export const espnUrls = {
   coreAthlete: (s: Sport, season: number, athleteId: string) =>
     `${CORE}/${s.espnSport}/leagues/${s.espnLeague}/seasons/${season}/athletes/${encodeURIComponent(athleteId)}`,
   standings: (s: Sport, season: number) => `${SITE_V2}/${path(s)}/standings?season=${season}`,
-  teamSchedule: (s: Sport, teamId: string, season: number) =>
-    `${SITE}/${path(s)}/teams/${encodeURIComponent(teamId)}/schedule?season=${season}`,
+  /**
+   * One team's schedule. ESPN returns only the regular season (type 2) unless `seasonType` is
+   * given: the postseason (3) is a separate call.
+   */
+  teamSchedule: (s: Sport, teamId: string, season: number, seasonType?: number) =>
+    `${SITE}/${path(s)}/teams/${encodeURIComponent(teamId)}/schedule?season=${season}${
+      seasonType === undefined ? "" : `&seasontype=${seasonType}`
+    }`,
   /** `query` is ESPN's own filter string, e.g. `dates=202604` (a month) or `dates=20260420` (a day). */
   scoreboard: (s: Sport, query: string) => `${SITE}/${path(s)}/scoreboard?${query}&limit=1000`,
   /** One day's games: an ISO date (`2026-10-04`) becomes ESPN's `dates=20261004`. */

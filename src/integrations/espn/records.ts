@@ -12,9 +12,9 @@ export type TeamRecordsOptions = EspnClientOptions & {
 
 const COLLEGE_SPORTS: ReadonlySet<SportCode> = new Set(["ncaaf", "ncaab", "ncaasb"]);
 /**
- * True for sports whose records cost one ESPN call per team (college), so a caller must name the
- * teams it wants. The one owner of that knowledge: sync uses it to decide what a regular run can
- * afford to include.
+ * True for sports whose records cost ESPN calls per team (college: one, or two for football, whose
+ * bowls are a separate call), so a caller must name the teams it wants. The one owner of that
+ * knowledge: sync uses it to decide what a regular run can afford to include.
  */
 export const isPerTeamRecordsSport = (sport: SportCode): boolean => COLLEGE_SPORTS.has(sport);
 
@@ -28,15 +28,33 @@ const PRO_STANDINGS_SPORTS: ReadonlySet<SportCode> = new Set([
 ]);
 const TEAM_FETCH_CONCURRENCY = 6;
 const REGULAR_SEASON = 2;
+const POSTSEASON = 3;
 
 /**
- * Regular-season record per team.
+ * Which postseason games a college sport adds to a team's record, by the game's lower-cased
+ * headline. The one owner of that knowledge: a sport listed here costs a second schedule call per
+ * team (ESPN's team schedule is regular-season only unless asked for the postseason), and a sport
+ * missing here makes no postseason call at all. Basketball and softball are deliberately absent:
+ * their postseason earns round milestones, never a win.
+ */
+const POSTSEASON_RECORD_GAMES: Partial<Record<SportCode, (headline: string) => boolean>> = {
+  // College Football Playoff games earn round milestones, so a win there must not also score the
+  // per-win points. Every other postseason game is a bowl. A game with no headline counts as a
+  // bowl: there are about 40 bowls against 11 playoff games, and every playoff game in the 2024
+  // and 2025 feeds carried the headline, so a headline-less game is far likelier a bowl.
+  ncaaf: (headline) => !headline.includes("college football playoff"),
+};
+
+/**
+ * Win-loss record per team.
  *
  * Pro leagues: one standings call, which already excludes the postseason and carries ties
  * (NFL) and draws (MLS, exposed as `ties`). NHL overtime losses are kept apart from `losses`
  * (`otLosses`, ESPN's own split) so the NHL record can read W-L-OTL; scoring only uses wins.
  *
- * College: a team schedule per requested id, counted game by game. See {@link recordFromSchedule}.
+ * College: a team schedule per requested id, counted game by game, plus a second call for the
+ * postseason schedule where the sport counts any of it (football bowls). See
+ * {@link recordFromSchedule}.
  */
 export async function fetchTeamRecords(
   sportCode: SportCode,
@@ -97,12 +115,31 @@ async function recordsFromTeamSchedules(
   options: EspnClientOptions,
 ): Promise<Result<TeamRecord[], EspnError>> {
   const results = await mapWithConcurrency(teamIds, TEAM_FETCH_CONCURRENCY, async (teamId) => {
-    const schedule = await getJson(
+    const regular = await getJson(
       espnUrls.teamSchedule(sport, teamId, espnSeason),
       teamScheduleSchema,
       options,
     );
-    return schedule.ok ? ok(recordFromSchedule(schedule.value, teamId)) : schedule;
+    if (!regular.ok) return regular;
+
+    const countsPostseasonGame = POSTSEASON_RECORD_GAMES[sport.code];
+    if (!countsPostseasonGame) return ok(recordFromSchedule(regular.value, teamId));
+
+    // After the first call, not beside it, so at most TEAM_FETCH_CONCURRENCY calls are in flight.
+    // A failure here fails the team, and so the whole fetch: a record built from the regular
+    // season alone would drop wins and bring them back on the next run, posting false score changes.
+    const postseason = await getJson(
+      espnUrls.teamSchedule(sport, teamId, espnSeason, POSTSEASON),
+      teamScheduleSchema,
+      options,
+    );
+    if (!postseason.ok) return postseason;
+    return ok(
+      recordFromSchedule(regular.value, teamId, {
+        schedule: postseason.value,
+        countsGame: countsPostseasonGame,
+      }),
+    );
   });
 
   const records: TeamRecord[] = [];
@@ -116,27 +153,54 @@ async function recordsFromTeamSchedules(
 type Schedule = ReturnType<typeof teamScheduleSchema.parse>;
 
 /**
+ * A postseason schedule plus the sport's rule for which of its games count (see
+ * `POSTSEASON_RECORD_GAMES`), given the game's lower-cased headline.
+ */
+type PostseasonGames = { schedule: Schedule; countsGame: (headline: string) => boolean };
+
+/**
+ * A college team's record from its regular-season schedule, plus the postseason games the sport
+ * counts. Football adds its bowl games; see `POSTSEASON_RECORD_GAMES`.
+ *
  * College basketball wins = ESPN "regular season" games, which INCLUDES conference tournaments
  * and EXCLUDES the NCAA Tournament, NIT and Crown.
  *
  * ESPN files conference-tournament games under season type 2 (competition type "tournament",
  * headline like "Big 12 Tournament - Semifinal"), while the NCAA Tournament and other
  * postseason events are season type 3. The team schedule returns type 2 by default, but we
- * filter on `seasonType` anyway so a mixed response can never leak postseason games in.
- * The same rule covers football (conference title games count, bowls and the CFP do not)
- * and softball (SEC tournament counts, regionals onward do not).
+ * filter on `seasonType` anyway so a mixed response can never leak postseason games in. Football's
+ * conference title games and softball's SEC tournament are type 2 too, so they count.
+ *
+ * Each response is read for its own season type only (2 from `schedule`, 3 from `postseason`), so
+ * a game that appears in both is never counted twice.
  *
  * Only completed games count: postponed and future games have `completed: false`.
  */
-export function recordFromSchedule(schedule: Schedule, espnTeamId: string): TeamRecord {
+export function recordFromSchedule(
+  schedule: Schedule,
+  espnTeamId: string,
+  postseason?: PostseasonGames,
+): TeamRecord {
   // A schedule has no overtime-loss concept (college has none), so `otLosses` stays 0.
   const record: TeamRecord = { espnTeamId, wins: 0, losses: 0, ties: 0, otLosses: 0 };
+  tally(record, schedule, REGULAR_SEASON, () => true);
+  if (postseason) tally(record, postseason.schedule, POSTSEASON, postseason.countsGame);
+  return record;
+}
+
+function tally(
+  record: TeamRecord,
+  schedule: Schedule,
+  seasonType: number,
+  countsGame: (headline: string) => boolean,
+): void {
   for (const event of schedule.events) {
-    if (event.seasonType.type !== REGULAR_SEASON) continue;
+    if (event.seasonType.type !== seasonType) continue;
     for (const competition of event.competitions) {
       if (!competition.status.type.completed) continue;
-      const me = competition.competitors.find((c) => c.team.id === espnTeamId);
-      const them = competition.competitors.find((c) => c.team.id !== espnTeamId);
+      if (!countsGame((competition.notes?.[0]?.headline ?? "").toLowerCase())) continue;
+      const me = competition.competitors.find((c) => c.team.id === record.espnTeamId);
+      const them = competition.competitors.find((c) => c.team.id !== record.espnTeamId);
       if (!me || !them) continue;
 
       const outcome = gameOutcome(me, them);
@@ -145,7 +209,6 @@ export function recordFromSchedule(schedule: Schedule, espnTeamId: string): Team
       else if (outcome === "tie") record.ties += 1;
     }
   }
-  return record;
 }
 
 type Side = Schedule["events"][number]["competitions"][number]["competitors"][number];

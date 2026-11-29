@@ -24,7 +24,7 @@ export const toRecordData = (row: RecordRow): RecordData => ({
 export type ParticipantRecordsRepository = ReturnType<typeof createParticipantRecordsRepository>;
 
 /**
- * Regular-season records: display facts kept beside, never inside, the scoring facts in
+ * Win-loss records (regular season, plus bowls for college football): display facts kept beside, never inside, the scoring facts in
  * `participant_results`. Public read, so reads work with any client; `upsertMany` is sync's writer
  * and needs the secret-key client (no other role can write the table).
  */

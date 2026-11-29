@@ -100,6 +100,30 @@ describe("appearancesFromEvents", () => {
     expect(stagesOf("ncaaf", "2032")).toEqual([]); // Xbox Bowl only
   });
 
+  it("CFP 2025 bye regression: a bye earns the first-round milestone through the implied stages", () => {
+    // The fixture's 11 CFP games are ESPN's real 2025 feed (same ids, teams and headlines as
+    // `seasontype=3&week=999`). Georgia (61) had the bye: it appears only in a quarterfinal.
+    const strict = appearancesFromEvents("ncaaf", events("ncaaf"));
+    const implied = withImpliedEarlierStages("ncaaf", strict);
+    const stages = (list: typeof strict, teamId: string) =>
+      list.filter((a) => a.espnTeamId === teamId).map((a) => a.stage);
+    expect(stages(strict, "61")).toEqual(["cfp_quarterfinal"]);
+    expect(stages(implied, "61")).toEqual(["cfp_first_round", "cfp_quarterfinal"]);
+    expect(stages(implied, "201")).toEqual(["cfp_first_round"]); // Oklahoma lost round one
+    expect(stages(implied, "84")).toEqual([
+      "cfp_first_round",
+      "cfp_quarterfinal",
+      "cfp_semifinal",
+      "champion",
+    ]);
+    expect(stages(implied, "2390")).toEqual([
+      "cfp_first_round",
+      "cfp_quarterfinal",
+      "cfp_semifinal",
+      "runner_up",
+    ]);
+  });
+
   it("NCAA basketball: skips First Four, NIT and the Crown; 2nd Round is the round of 32", () => {
     for (const bowlTeam of ["152", "251", "167", "202", "277", "38"]) {
       expect(stagesOf("ncaab", bowlTeam)).toEqual([]);

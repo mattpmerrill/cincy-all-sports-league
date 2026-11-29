@@ -19,7 +19,7 @@ export type PickView = {
   movable: boolean;
   points: number;
   lines: BreakdownView[];
-  /** Regular-season record, or an athlete's ranking; null while there is nothing to show. */
+  /** Win-loss record, or an athlete's ranking; null while there is nothing to show. */
   record: RecordLine | null;
 };
 

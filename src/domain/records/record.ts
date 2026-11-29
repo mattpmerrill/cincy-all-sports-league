@@ -2,8 +2,9 @@ import { SPORTS } from "@/domain/sports/sports";
 import type { SportCode } from "@/domain/sports/sports";
 
 /**
- * A team's regular-season record, as the vendor reports it. A display fact: nothing in scoring
- * reads it (wins score through `participant_results`, ADR-001).
+ * A team's record, as the vendor reports it: the regular season, plus bowl games for college
+ * football (ADR-008). A display fact: nothing in scoring reads it (wins score through
+ * `participant_results`, ADR-001).
  */
 export type ParticipantRecord = {
   wins: number;
