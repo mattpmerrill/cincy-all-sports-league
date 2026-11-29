@@ -54,4 +54,6 @@ Facts that shape the design:
 - The headline match is the one fragile spot: if ESPN renames the CFP headline, playoff games would
   start to count as wins. The tests pin the real 2025 headlines, and the admin editor can correct a
   count meanwhile.
-- The Week tab is a separate feed and does not show bowl games yet.
+- The Week tab is a separate feed (`integrations/espn/games.ts`). It originally read only the
+  regular-season schedule, so it showed no bowl, Playoff or NCAA tournament game; it now makes the
+  same postseason call per held college team (ADR-006).
