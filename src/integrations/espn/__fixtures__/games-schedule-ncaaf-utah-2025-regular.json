@@ -1,0 +1,677 @@
+{
+  "_comment": "Recorded from ESPN on 2026-11-29 (site API teams/{id}/schedule?season=2025), trimmed to the fields gamesTeamScheduleSchema reads plus the event name. Utah (254), 2025 regular season: 12 games, none postseason.",
+  "events": [
+    {
+      "id": "401752800",
+      "date": "2025-08-31T03:00Z",
+      "name": "Utah Utes at UCLA Bruins",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-08-31T03:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "26",
+                "displayName": "UCLA Bruins",
+                "shortDisplayName": "UCLA",
+                "abbreviation": "UCLA",
+                "location": "UCLA"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 43.0,
+                "displayValue": "43"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756887",
+      "date": "2025-09-06T22:00Z",
+      "name": "Cal Poly Mustangs at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-09-06T22:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 63.0,
+                "displayValue": "63"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 9.0,
+                "displayValue": "9"
+              },
+              "team": {
+                "id": "13",
+                "displayName": "Cal Poly Mustangs",
+                "shortDisplayName": "Cal Poly",
+                "abbreviation": "CP",
+                "location": "Cal Poly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756895",
+      "date": "2025-09-14T00:00Z",
+      "name": "Utah Utes at Wyoming Cowboys",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-09-14T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 6.0,
+                "displayValue": "6"
+              },
+              "team": {
+                "id": "2751",
+                "displayName": "Wyoming Cowboys",
+                "shortDisplayName": "Wyoming",
+                "abbreviation": "WYO",
+                "location": "Wyoming"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756901",
+      "date": "2025-09-20T16:00Z",
+      "name": "Texas Tech Red Raiders at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-09-20T16:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 34.0,
+                "displayValue": "34"
+              },
+              "team": {
+                "id": "2641",
+                "displayName": "Texas Tech Red Raiders",
+                "shortDisplayName": "Texas Tech",
+                "abbreviation": "TTU",
+                "location": "Texas Tech"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756908",
+      "date": "2025-09-27T19:30Z",
+      "name": "Utah Utes at West Virginia Mountaineers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-09-27T19:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 14.0,
+                "displayValue": "14"
+              },
+              "team": {
+                "id": "277",
+                "displayName": "West Virginia Mountaineers",
+                "shortDisplayName": "West Virginia",
+                "abbreviation": "WVU",
+                "location": "West Virginia"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 48.0,
+                "displayValue": "48"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756922",
+      "date": "2025-10-12T02:25Z",
+      "name": "Arizona State Sun Devils at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-10-12T02:25Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 42.0,
+                "displayValue": "42"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "9",
+                "displayName": "Arizona State Sun Devils",
+                "shortDisplayName": "Arizona St",
+                "abbreviation": "ASU",
+                "location": "Arizona State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756924",
+      "date": "2025-10-19T00:00Z",
+      "name": "Utah Utes at BYU Cougars",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-10-19T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 24.0,
+                "displayValue": "24"
+              },
+              "team": {
+                "id": "252",
+                "displayName": "BYU Cougars",
+                "shortDisplayName": "BYU",
+                "abbreviation": "BYU",
+                "location": "BYU"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 21.0,
+                "displayValue": "21"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756934",
+      "date": "2025-10-26T02:25Z",
+      "name": "Colorado Buffaloes at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-10-26T02:25Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 53.0,
+                "displayValue": "53"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 7.0,
+                "displayValue": "7"
+              },
+              "team": {
+                "id": "38",
+                "displayName": "Colorado Buffaloes",
+                "shortDisplayName": "Colorado",
+                "abbreviation": "COLO",
+                "location": "Colorado"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756942",
+      "date": "2025-11-02T02:15Z",
+      "name": "Cincinnati Bearcats at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-11-02T02:15Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 45.0,
+                "displayValue": "45"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 14.0,
+                "displayValue": "14"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756949",
+      "date": "2025-11-16T00:00Z",
+      "name": "Utah Utes at Baylor Bears",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-11-16T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 28.0,
+                "displayValue": "28"
+              },
+              "team": {
+                "id": "239",
+                "displayName": "Baylor Bears",
+                "shortDisplayName": "Baylor",
+                "abbreviation": "BAY",
+                "location": "Baylor"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 55.0,
+                "displayValue": "55"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756960",
+      "date": "2025-11-22T21:00Z",
+      "name": "Kansas State Wildcats at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-11-22T21:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 51.0,
+                "displayValue": "51"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 47.0,
+                "displayValue": "47"
+              },
+              "team": {
+                "id": "2306",
+                "displayName": "Kansas State Wildcats",
+                "shortDisplayName": "Kansas St",
+                "abbreviation": "KSU",
+                "location": "Kansas State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401756964",
+      "date": "2025-11-28T17:00Z",
+      "name": "Utah Utes at Kansas Jayhawks",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2025-11-28T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 21.0,
+                "displayValue": "21"
+              },
+              "team": {
+                "id": "2305",
+                "displayName": "Kansas Jayhawks",
+                "shortDisplayName": "Kansas",
+                "abbreviation": "KU",
+                "location": "Kansas"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

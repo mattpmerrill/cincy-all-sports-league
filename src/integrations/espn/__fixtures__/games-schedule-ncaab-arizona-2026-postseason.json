@@ -1,0 +1,310 @@
+{
+  "_comment": "Recorded from ESPN on 2026-11-29 (site API mens-college-basketball teams/12/schedule?season=2026&seasontype=3), trimmed to the fields gamesTeamScheduleSchema reads plus the event name. Arizona men's basketball, 2025-26 NCAA tournament: five games, 1st round to Final Four.",
+  "events": [
+    {
+      "id": "401856529",
+      "date": "2026-03-20T17:35Z",
+      "name": "Long Island University Sharks at Arizona Wildcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-03-20T17:35Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "NCAA Men's Basketball Championship - West Region - 1st Round"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 92.0,
+                "displayValue": "92"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 58.0,
+                "displayValue": "58"
+              },
+              "team": {
+                "id": "112358",
+                "displayName": "Long Island University Sharks",
+                "shortDisplayName": "Long Island",
+                "abbreviation": "LIU",
+                "location": "Long Island University"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856565",
+      "date": "2026-03-23T00:11Z",
+      "name": "Utah State Aggies at Arizona Wildcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-03-23T00:11Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "NCAA Men's Basketball Championship - West Region - 2nd Round"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 78.0,
+                "displayValue": "78"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 66.0,
+                "displayValue": "66"
+              },
+              "team": {
+                "id": "328",
+                "displayName": "Utah State Aggies",
+                "shortDisplayName": "Utah State",
+                "abbreviation": "USU",
+                "location": "Utah State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856569",
+      "date": "2026-03-27T02:06Z",
+      "name": "Arkansas Razorbacks at Arizona Wildcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-03-27T02:06Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "NCAA Men's Basketball Championship - West Region - Sweet 16"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 109.0,
+                "displayValue": "109"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 88.0,
+                "displayValue": "88"
+              },
+              "team": {
+                "id": "8",
+                "displayName": "Arkansas Razorbacks",
+                "shortDisplayName": "Arkansas",
+                "abbreviation": "ARK",
+                "location": "Arkansas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856575",
+      "date": "2026-03-29T00:59Z",
+      "name": "Purdue Boilermakers at Arizona Wildcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-03-29T00:59Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "NCAA Men's Basketball Championship - West Region - Elite 8"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 79.0,
+                "displayValue": "79"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 64.0,
+                "displayValue": "64"
+              },
+              "team": {
+                "id": "2509",
+                "displayName": "Purdue Boilermakers",
+                "shortDisplayName": "Purdue",
+                "abbreviation": "PUR",
+                "location": "Purdue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856599",
+      "date": "2026-04-05T01:19Z",
+      "name": "Michigan Wolverines at Arizona Wildcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-04-05T01:19Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "NCAA Men's Basketball Championship - Final Four"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 73.0,
+                "displayValue": "73"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 91.0,
+                "displayValue": "91"
+              },
+              "team": {
+                "id": "130",
+                "displayName": "Michigan Wolverines",
+                "shortDisplayName": "Michigan",
+                "abbreviation": "MICH",
+                "location": "Michigan"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

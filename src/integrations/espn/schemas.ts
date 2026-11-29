@@ -276,5 +276,5 @@ export type GameEvent = z.output<typeof gameEvent>;
 /** `/scoreboard?dates=YYYYMMDD` for a pro league: that day's events across the league. */
 export const gamesScoreboardSchema = z.object({ events: z.array(gameEvent) });
 
-/** `/teams/{id}/schedule`: one team's whole season, including its postseason. */
+/** `/teams/{id}/schedule`: one team's schedule for one season type (regular season unless `seasontype` is asked for). */
 export const gamesTeamScheduleSchema = z.object({ events: z.array(gameEvent) });

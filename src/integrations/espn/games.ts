@@ -201,11 +201,20 @@ async function fetchScoreboardGames(
   return summarize(results, window);
 }
 
+/** ESPN's season type for the postseason: bowls, the Playoff, the NCAA tournament, regionals. */
+const POSTSEASON = 3;
+
 /**
- * College sports: each requested team's own schedule, one call per team, which covers its whole
- * season and postseason in one response. There is no usable league-wide college feed (hundreds
- * of teams, most of them unheld), so only the held teams' ids are asked for. A game between two
- * held teams comes back from both calls and is kept once.
+ * College sports: each requested team's own schedule, with two calls per team. ESPN's team
+ * schedule is season type 2 (regular season) only unless asked for the postseason, so the
+ * postseason (bowls, the Playoff, the NCAA tournament, softball regionals onward) is a second
+ * call. There is no usable league-wide college feed (hundreds of teams, most of them unheld), so
+ * only the held teams' ids are asked for. A game that comes back more than once (from both calls,
+ * or from two held teams) is kept once.
+ *
+ * Each call is its own request. If one fails the other still feeds the games: a missing
+ * postseason call costs that team's bowl until the next run (every refresh is an idempotent
+ * upsert), not its regular season, and `failedRequests` says so.
  */
 async function fetchTeamScheduleGames(
   sportCode: SportCode,
@@ -214,15 +223,22 @@ async function fetchTeamScheduleGames(
   options: EspnClientOptions,
 ): Promise<Result<ScheduledGamesFeed, EspnError>> {
   const sport = SPORTS[sportCode];
-  const results = await mapWithConcurrency(teamIds, FETCH_CONCURRENCY, async (teamId) => {
+  const fetchEvents = async (teamId: string, seasonType?: number): Promise<EventsResult> => {
     const schedule = await getJson(
-      espnUrls.teamSchedule(sport, teamId, request.espnSeason),
+      espnUrls.teamSchedule(sport, teamId, request.espnSeason, seasonType),
       gamesTeamScheduleSchema,
       options,
     );
     return schedule.ok ? ok(schedule.value.events) : schedule;
+  };
+  // The second call waits for the first inside the same worker, not beside it, so the calls in
+  // flight stay at FETCH_CONCURRENCY (a Promise.all of the two would double the bound).
+  const perTeam = await mapWithConcurrency(teamIds, FETCH_CONCURRENCY, async (teamId) => {
+    const regular = await fetchEvents(teamId);
+    const postseason = await fetchEvents(teamId, POSTSEASON);
+    return [regular, postseason];
   });
-  return summarize(results, request.window);
+  return summarize(perTeam.flat(), request.window);
 }
 
 /**

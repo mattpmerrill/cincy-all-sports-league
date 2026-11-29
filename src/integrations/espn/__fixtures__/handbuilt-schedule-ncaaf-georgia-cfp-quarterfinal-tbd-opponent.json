@@ -1,0 +1,58 @@
+{
+  "_comment": "HAND-BUILT: no real team-schedule capture of an undecided opponent exists. Georgia (61)'s real 2025 CFP quarterfinal event from teams/61/schedule?season=2025&seasontype=3 (recorded from ESPN on 2026-11-29), with the Ole Miss side replaced by the real placeholder competitor (team id -2, 'TBD') and the real STATUS_SCHEDULED status from the 2026-11-29 college-football scoreboard (scoreboard_2026_bowls_tbd). Georgia's final score and winner flag removed because the game is no longer decided.",
+  "events": [
+    {
+      "id": "401769073",
+      "date": "2026-01-02T01:00Z",
+      "name": "TBD at Georgia Bulldogs",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "date": "2026-01-02T01:00Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "College Football Playoff Quarterfinal at the Allstate Sugar Bowl"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "12/12 - 12:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "61",
+                "displayName": "Georgia Bulldogs",
+                "shortDisplayName": "Georgia",
+                "abbreviation": "UGA",
+                "location": "Georgia"
+              }
+            },
+            {
+              "homeAway": "away",
+              "score": "0",
+              "team": {
+                "id": "-2",
+                "displayName": "TBD",
+                "shortDisplayName": "TBD",
+                "abbreviation": "TBD",
+                "name": "TBD",
+                "location": "TBD"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
