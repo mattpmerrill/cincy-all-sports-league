@@ -43,7 +43,8 @@ export type SyncDeps = {
     ): Promise<{ upserted: number; deleted: number }>;
   };
   /**
-   * Regular-season records, written from the same fetch as the results. Display facts only: a
+   * Win-loss records (regular season, plus bowls for college football), written from the same
+   * fetch as the results. Display facts only: a
    * failure here never fails a sync (see `applyRecords`).
    */
   records: Pick<ParticipantRecordsRepository, "listForParticipants" | "upsertMany">;

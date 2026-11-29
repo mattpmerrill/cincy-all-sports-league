@@ -1,0 +1,57 @@
+{
+  "_comment": "Recorded from ESPN on 2026-11-29 (teams/{id}/schedule?season=2025[&seasontype=3]), trimmed to the fields the schema reads. Georgia (61), 2025 postseason: one CFP quarterfinal loss.",
+  "events": [
+    {
+      "id": "401769073",
+      "date": "2026-01-02T01:00Z",
+      "name": "Ole Miss Rebels at Georgia Bulldogs",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "notes": [
+            {
+              "headline": "College Football Playoff Quarterfinal at the Allstate Sugar Bowl"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 34.0,
+                "displayValue": "34"
+              },
+              "team": {
+                "id": "61",
+                "displayName": "Georgia Bulldogs",
+                "abbreviation": "UGA"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 39.0,
+                "displayValue": "39"
+              },
+              "team": {
+                "id": "145",
+                "displayName": "Ole Miss Rebels",
+                "abbreviation": "MISS"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

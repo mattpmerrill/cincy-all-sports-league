@@ -1,0 +1,57 @@
+{
+  "_comment": "Recorded from ESPN on 2026-11-29 (teams/{id}/schedule?season=2025[&seasontype=3]), trimmed to the fields the schema reads. Cincinnati (2132), 2025 postseason: one bowl loss (AutoZone Liberty Bowl).",
+  "events": [
+    {
+      "id": "401778333",
+      "date": "2026-01-02T21:30Z",
+      "name": "Navy Midshipmen at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "notes": [
+            {
+              "headline": "AutoZone Liberty Bowl"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 13.0,
+                "displayValue": "13"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "abbreviation": "CIN"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 35.0,
+                "displayValue": "35"
+              },
+              "team": {
+                "id": "2426",
+                "displayName": "Navy Midshipmen",
+                "abbreviation": "NAVY"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

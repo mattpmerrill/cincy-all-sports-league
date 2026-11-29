@@ -58,6 +58,9 @@ export const teamScheduleSchema = z.object({
       seasonType: z.object({ type: z.number() }),
       competitions: z.array(
         z.object({
+          // Optional at both levels: ESPN omits notes on most regular-season games, and a missing
+          // headline must never fail a whole schedule.
+          notes: z.array(z.object({ headline: z.string().optional() })).optional(),
           status: statusCompleted,
           competitors: z.array(scheduleCompetitor),
         }),

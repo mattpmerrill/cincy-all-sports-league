@@ -14,7 +14,7 @@ export type LeagueData = {
   rules: RuleData[];
   teams: TeamData[];
   results: ResultData[];
-  /** Regular-season records, one per participant the vendor has reported on (free agents too). */
+  /** Win-loss records (football includes bowls), one per participant the vendor has reported on (free agents too). */
   records: RecordData[];
   snapshots: SnapshotData[];
   /** ISO time of the last successful sync, or null when none has finished yet. */

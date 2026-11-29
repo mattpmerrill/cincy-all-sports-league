@@ -1,0 +1,57 @@
+{
+  "_comment": "Recorded from ESPN on 2026-11-29 (teams/{id}/schedule?season=2025[&seasontype=3]), trimmed to the fields the schema reads. Utah (254), 2025 postseason: one bowl win (SRS Distribution Las Vegas Bowl).",
+  "events": [
+    {
+      "id": "401778331",
+      "date": "2025-12-31T20:30Z",
+      "name": "Nebraska Cornhuskers at Utah Utes",
+      "seasonType": {
+        "type": 3,
+        "name": "Postseason"
+      },
+      "competitions": [
+        {
+          "notes": [
+            {
+              "headline": "SRS Distribution Las Vegas Bowl"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 44.0,
+                "displayValue": "44"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "abbreviation": "UTAH"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 22.0,
+                "displayValue": "22"
+              },
+              "team": {
+                "id": "158",
+                "displayName": "Nebraska Cornhuskers",
+                "abbreviation": "NEB"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
