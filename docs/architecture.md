@@ -76,15 +76,20 @@ pg_cron (every 30 min) -> POST /api/cron/sync (bearer CRON_SECRET, constant-time
 
 ### Records
 
-A pick also shows its participant's regular-season record ("10-4", NHL "30-20-5", MLS "12-8-6",
-NFL "10-6-1" only when there is a tie). Records are display facts, not scoring facts, so they live
+A pick also shows its participant's record ("10-4", NHL "30-20-5", MLS "12-8-6", NFL "10-6-1" only
+when there is a tie). It is the regular season, except college football, which also counts bowl
+games (College Football Playoff games never count; see
+[ADR-008](decisions/ADR-008-college-football-bowl-wins.md)). Records are display facts, not scoring facts, so they live
 in their own table, `participant_records` (one row per season and participant: wins, losses, ties,
 OT losses). Wins keep scoring through `participant_results`, and nothing in `domain/scoring` reads a
 record ([ADR-001](decisions/ADR-001-scoring-in-domain-db-stores-facts.md) is unchanged).
 
 - **Write.** The ESPN standings call (pro) or team schedule (college) that already feeds wins also
   carries losses, ties and NHL OT losses. `applyFacts` writes them right after the results, through
-  `data/participant-records.repository.ts`, from the same fetch (no extra ESPN calls). Only rows that
+  `data/participant-records.repository.ts`, from the same fetch (no extra ESPN calls). A college
+  football team costs a second call for its postseason schedule, because ESPN's team schedule is
+  regular-season only unless asked for the postseason; if either call fails the whole fetch fails,
+  so a win count is never written lower and then higher again. Only rows that
   changed are written, so a quiet run touches nothing. Free agents ride the same path, in the 30-minute
   run for league-wide feeds and in the daily pool job for college. A records failure is logged and
   swallowed: it must not fail scoring, withhold the snapshot or delay score alerts. Because a loss
@@ -100,7 +105,7 @@ record ([ADR-001](decisions/ADR-001-scoring-in-domain-db-stores-facts.md) is unc
 
 Free agents ride along: where ESPN's feed is league-wide (pro sports, WTA, PGA) the same fetch
 already covers the whole pool, so the 30-minute run scores free agents with no extra ESPN calls.
-College free agents (one ESPN call per team) are scored by the daily pool job instead, in chunks
+College free agents (one ESPN call per team, two for football) are scored by the daily pool job instead, in chunks
 of 60. See "Free-agent pool" below.
 
 The admin "Sync now" button runs the same service for one sport. Admin overrides are locked rows that sync never overwrites
