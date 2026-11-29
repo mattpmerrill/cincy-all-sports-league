@@ -19,6 +19,9 @@ Facts that shape the design:
 - A first-round bye needs no change. `withImpliedEarlierStages` already gives a team every round
   below the highest round it appears in, so a bye team, which first appears in a quarterfinal, gets
   the first-round milestone too. A regression test on the real 2025 CFP feed pins this.
+  What that pays depends on the season's playoff scoring mode. In 2026-27 it is `highest_only`, so
+  the bye team is paid for its deepest round (20 for the quarterfinal, the same as a team that won
+  its first-round game) and the implied first round adds nothing; in `cumulative` it would add 10.
 
 ## Decision
 
