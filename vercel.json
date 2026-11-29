@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ -z \"$NEXT_PUBLIC_SUPABASE_URL\" ]"
+}
