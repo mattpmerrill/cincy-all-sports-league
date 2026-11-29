@@ -12,7 +12,8 @@ teams, so the data has to be shaped per team and per game, not as a one-off page
 - ESPN has two kinds of game feed. Pro leagues have a league-wide scoreboard per day
   (`scoreboard?dates=YYYYMMDD`), which includes the postseason. College sports have thousands of
   teams and no usable league-wide feed (the directory work already found this); each team has its
-  own full-season schedule instead, and that response includes its postseason games.
+  own schedule instead. That response is the regular season only (ESPN season type 2); the
+  postseason (bowls, the Playoff, the NCAA tournament) is a second call with `seasontype=3`.
 - The league's week is Monday to Sunday in Eastern time. Games near midnight and across the two
   daylight-saving changes must land on the right day.
 - ESPN answered 403 to the sandbox this was built in, so the new feeds were written from ESPN's
@@ -37,9 +38,11 @@ history to build on. The cost is a second refresh pipeline and a table.
 **Scoreboard for pro, team schedule for college.** Pro sports (NFL, NBA, NHL, MLB, MLS, WNBA) read
 the scoreboard, one call per Eastern day, and store every game in the league (about 6,000 a year),
 so a newly picked team already has its games. College sports (football, basketball, softball) call
-the team schedule only for teams somebody holds, the same cost as the existing records feed. A
-game between two held teams comes back twice and is stored once. The cost: a college team picked
-today shows its games after the next refresh (the live run, every 30 minutes), not instantly.
+the team schedule only for teams somebody holds, in two calls per team (regular season, then
+postseason). A game between two held teams comes back twice and is stored once. Each call is its
+own request: a failed postseason call keeps that team's regular season and everyone else's
+games. The cost: a college team picked today shows its games after the next refresh (the live run,
+every 30 minutes), not instantly.
 
 **Cadence.** Two pg_cron jobs call `POST /api/cron/games` with the `CRON_SECRET` bearer:
 
@@ -59,8 +62,8 @@ because sports are off-season most of the year):
 
 | Run     | Pro sports (per sport)                                         | College (per sport)  | Realistic peak           |
 | ------- | -------------------------------------------------------------- | -------------------- | ------------------------ |
-| `live`  | 3 scoreboard days (the day before yesterday, yesterday, today) | 1 per held team (20) | about 50 calls, 48 a day |
-| `weeks` | 15 scoreboard days (14 days and the day before)                | 1 per held team (20) | about 150 calls, once    |
+| `live`  | 3 scoreboard days (the day before yesterday, yesterday, today) | 2 per held team (40) | about 90 calls, 48 a day |
+| `weeks` | 15 scoreboard days (14 days and the day before)                | 2 per held team (40) | about 190 calls, once    |
 
 The extra scoreboard day before the window covers a late game that ESPN may file under the previous
 scoreboard day; `dev/smoke.ts games` prints where late games land so this can be tightened to 2 and

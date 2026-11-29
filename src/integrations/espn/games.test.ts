@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import handBuiltNflDay from "./__fixtures__/handbuilt-scoreboard-nfl-2026-10-04.json";
 import handBuiltCfbSchedule from "./__fixtures__/handbuilt-schedule-ncaaf-2132-2026.json";
+import handBuiltTbdOpponent from "./__fixtures__/handbuilt-schedule-ncaaf-georgia-cfp-quarterfinal-tbd-opponent.json";
+import arizonaPostseason from "./__fixtures__/games-schedule-ncaab-arizona-2026-postseason.json";
+import miamiPostseason from "./__fixtures__/games-schedule-ncaaf-miami-2025-postseason.json";
+import utahPostseason from "./__fixtures__/games-schedule-ncaaf-utah-2025-postseason.json";
+import utahRegular from "./__fixtures__/games-schedule-ncaaf-utah-2025-regular.json";
 import { fetchScheduledGames, gameFromEvent, gamesFromEvents, mapGameStatus } from "./games";
 import { gamesScoreboardSchema, gamesTeamScheduleSchema } from "./schemas";
 import { jsonResponse, noSleep, scriptedFetch } from "./test-utils";
@@ -286,7 +291,7 @@ describe("fetchScheduledGames: pro scoreboard", () => {
 describe("fetchScheduledGames: college team schedules", () => {
   const request = { window: { from: "2026-10-01", to: "2026-10-31" }, espnSeason: 2026 };
 
-  it("asks for each held team once and keeps a game both teams report once", async () => {
+  it("asks for each distinct held team once (both schedules) and keeps a game they all report once", async () => {
     const { fetchImpl, calls } = scriptedFetch(() => jsonResponse(handBuiltCfbSchedule));
     const result = await fetchScheduledGames(
       "ncaaf",
@@ -295,7 +300,9 @@ describe("fetchScheduledGames: college team schedules", () => {
     );
     expect(calls.sort()).toEqual([
       "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2116/schedule?season=2026",
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2116/schedule?season=2026&seasontype=3",
       "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2132/schedule?season=2026",
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2132/schedule?season=2026&seasontype=3",
     ]);
     expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual([
       "910000002",
@@ -310,6 +317,244 @@ describe("fetchScheduledGames: college team schedules", () => {
       expect(result).toMatchObject({ ok: false, error: { code: "espn_unsupported" } });
     }
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("fetchScheduledGames: college postseason", () => {
+  // Recorded from ESPN on 2026-11-29. A team schedule is regular season only (season type 2)
+  // unless `&seasontype=3` is added, so each held team needs both calls. The scripted ESPN
+  // answers by that parameter, like the real one.
+  const FOOTBALL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams";
+  const BASKETBALL =
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams";
+  const options = (fetchImpl: typeof fetch) => ({ fetchImpl, sleep: noSleep });
+  const utahSeason = (url: string) =>
+    jsonResponse(url.includes("seasontype=3") ? utahPostseason : utahRegular);
+  const bowlWindow = { from: "2025-12-28", to: "2026-01-02" };
+  const footballRequest = { window: bowlWindow, espnSeason: 2025, espnTeamIds: ["254"] };
+
+  it("includes a bowl in a window that covers it (football)", async () => {
+    const { fetchImpl } = scriptedFetch(utahSeason);
+    const result = await fetchScheduledGames("ncaaf", footballRequest, options(fetchImpl));
+    expect(result.ok && result.value.games).toHaveLength(1);
+    expect(result.ok && result.value.games[0]).toMatchObject({
+      espnEventId: "401778331",
+      note: "SRS Distribution Las Vegas Bowl",
+      neutralSite: true,
+      status: "final",
+      statusDetail: "Final",
+      home: { espnTeamId: "254", shortName: "UTAH", score: 44, winner: true },
+      away: { espnTeamId: "158", score: 22, winner: false },
+    });
+  });
+
+  it("includes an NCAA tournament game in a window that covers it (basketball)", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      jsonResponse(url.includes("seasontype=3") ? arizonaPostseason : { events: [] }),
+    );
+    const result = await fetchScheduledGames(
+      "ncaab",
+      {
+        window: { from: "2026-03-20", to: "2026-03-20" },
+        espnSeason: 2026,
+        espnTeamIds: ["12"],
+      },
+      options(fetchImpl),
+    );
+    expect(result.ok && result.value.games).toHaveLength(1);
+    expect(result.ok && result.value.games[0]).toMatchObject({
+      espnEventId: "401856529",
+      note: "NCAA Men's Basketball Championship - West Region - 1st Round",
+      home: { espnTeamId: "12" },
+      away: { espnTeamId: "112358" },
+    });
+  });
+
+  it("keeps all four College Football Playoff games of a team's run", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      jsonResponse(url.includes("seasontype=3") ? miamiPostseason : { events: [] }),
+    );
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { window: { from: "2025-12-15", to: "2026-01-31" }, espnSeason: 2025, espnTeamIds: ["2390"] },
+      options(fetchImpl),
+    );
+    expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual([
+      "401779841",
+      "401769070",
+      "401769075",
+      "401769076",
+    ]);
+  });
+
+  it("asks for each team's regular season, then its postseason", async () => {
+    const { fetchImpl, calls } = scriptedFetch(utahSeason);
+    const result = await fetchScheduledGames("ncaaf", footballRequest, options(fetchImpl));
+    expect(calls).toEqual([
+      `${FOOTBALL}/254/schedule?season=2025`,
+      `${FOOTBALL}/254/schedule?season=2025&seasontype=3`,
+    ]);
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 0 });
+  });
+
+  it("makes both calls for every distinct team, and for basketball too", async () => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse({ events: [] }));
+    await fetchScheduledGames(
+      "ncaab",
+      { window: bowlWindow, espnSeason: 2026, espnTeamIds: ["12", "26", "12"] },
+      options(fetchImpl),
+    );
+    expect([...calls].sort()).toEqual([
+      `${BASKETBALL}/12/schedule?season=2026`,
+      `${BASKETBALL}/12/schedule?season=2026&seasontype=3`,
+      `${BASKETBALL}/26/schedule?season=2026`,
+      `${BASKETBALL}/26/schedule?season=2026&seasontype=3`,
+    ]);
+  });
+
+  it("never has more calls in flight than the six workers, one team's two calls in turn", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const fetchImpl: typeof fetch = async () => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      inFlight -= 1;
+      return jsonResponse({ events: [] });
+    };
+    const espnTeamIds = Array.from({ length: 20 }, (_, i) => String(100 + i));
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { window: bowlWindow, espnSeason: 2025, espnTeamIds },
+      options(fetchImpl),
+    );
+    expect(peak).toBe(6);
+    expect(result.ok && result.value.requests).toBe(40);
+  });
+
+  it("stores a game once when both calls return it, or when two held teams both do", async () => {
+    // The postseason body served for every call, so the bowl arrives four times: twice per team.
+    const { fetchImpl } = scriptedFetch(() => jsonResponse(utahPostseason));
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { ...footballRequest, espnTeamIds: ["254", "158"] },
+      options(fetchImpl),
+    );
+    expect(result.ok && result.value.requests).toBe(4);
+    expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual(["401778331"]);
+  });
+
+  it("keeps every other game when one team's postseason call fails, and counts the failure", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      url.includes("/teams/158/") && url.includes("seasontype=3")
+        ? jsonResponse({}, 500)
+        : utahSeason(url),
+    );
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      {
+        window: { from: "2025-08-01", to: "2026-01-31" },
+        espnSeason: 2025,
+        espnTeamIds: ["254", "158"],
+      },
+      options(fetchImpl),
+    );
+    // Both teams get the Utah body, so every Utah game still arrives: 12 regular and the bowl.
+    expect(result.ok && result.value).toMatchObject({ requests: 4, failedRequests: 1 });
+    expect(result.ok && result.value.games).toHaveLength(13);
+  });
+
+  it("keeps a team's postseason game when its regular-season call fails", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      url.includes("seasontype=3") ? jsonResponse(utahPostseason) : jsonResponse({}, 503),
+    );
+    const result = await fetchScheduledGames("ncaaf", footballRequest, options(fetchImpl));
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 1 });
+    expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual(["401778331"]);
+  });
+
+  it("is still the typed error when every call fails", async () => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse({}, 503));
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { ...footballRequest, espnTeamIds: ["254", "158"] },
+      options(fetchImpl),
+    );
+    expect(result).toMatchObject({ ok: false, error: { code: "espn_http" } });
+    // Both calls of both teams were tried: one failing call must not hide the other's games.
+    expect(calls.filter((url) => url.includes("seasontype=3"))).toHaveLength(2 * 3);
+  });
+
+  it("fails the postseason call alone with espn_shape when its events go missing", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      url.includes("seasontype=3") ? jsonResponse({ timestamp: "x" }) : utahSeason(url),
+    );
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { ...footballRequest, window: { from: "2025-08-01", to: "2026-01-31" } },
+      options(fetchImpl),
+    );
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 1 });
+    expect(result.ok && result.value.games).toHaveLength(12);
+  });
+
+  it("keeps a playoff game whose opponent ESPN has not decided, like any unknown opponent", async () => {
+    // Hand-built (see the fixture's _comment): Georgia's bye-week quarterfinal against ESPN's
+    // placeholder team -2 "TBD". It must parse, be kept, and carry the placeholder as a plain side.
+    expect(() => gamesTeamScheduleSchema.parse(handBuiltTbdOpponent)).not.toThrow();
+    const { fetchImpl } = scriptedFetch((url) =>
+      jsonResponse(url.includes("seasontype=3") ? handBuiltTbdOpponent : { events: [] }),
+    );
+    const result = await fetchScheduledGames(
+      "ncaaf",
+      { window: { from: "2026-01-01", to: "2026-01-02" }, espnSeason: 2025, espnTeamIds: ["61"] },
+      options(fetchImpl),
+    );
+    expect(result.ok && result.value.skipped).toBe(0);
+    expect(result.ok && result.value.games).toEqual([
+      expect.objectContaining({
+        espnEventId: "401769073",
+        status: "scheduled",
+        note: "College Football Playoff Quarterfinal at the Allstate Sugar Bowl",
+        home: expect.objectContaining({ espnTeamId: "61", shortName: "UGA", score: null }),
+        away: { espnTeamId: "-2", name: "TBD", shortName: "TBD", score: null, winner: null },
+      }),
+    ]);
+  });
+
+  it("still skips an event whose two sides are the same team, placeholder or not", () => {
+    const [event] = gamesTeamScheduleSchema.parse(handBuiltTbdOpponent).events;
+    const competition = event?.competitions[0];
+    if (!event || !competition) throw new Error("fixture is empty");
+    const twice = {
+      ...event,
+      competitions: [
+        {
+          ...competition,
+          competitors: competition.competitors.map((c) => ({
+            ...c,
+            team: { ...c.team, id: "-1" },
+          })),
+        },
+      ],
+    };
+    expect(gamesFromEvents([twice], { from: "2026-01-01", to: "2026-01-02" })).toEqual({
+      games: [],
+      skipped: 1,
+    });
+  });
+});
+
+describe("fetchScheduledGames: pro sports are untouched", () => {
+  it("reads the scoreboard and never a team schedule, even when team ids are passed", async () => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse({ events: [] }));
+    await fetchScheduledGames(
+      "nfl",
+      { window: oct4, espnSeason: 2026, espnTeamIds: ["4"] },
+      { fetchImpl, sleep: noSleep },
+    );
+    expect(calls).toHaveLength(2);
+    expect(calls.every((url) => url.includes("/scoreboard?dates="))).toBe(true);
   });
 });
 

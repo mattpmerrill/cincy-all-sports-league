@@ -180,7 +180,8 @@ pg_cron (09:25 UTC daily)         -> POST /api/cron/games?range=weeks  (this wee
   -> refreshGames({ now, range })
      in-season team sports only (season window touches the days), 3 sports at a time, failures isolated:
        pro sports ........ ESPN scoreboard, one call per Eastern day (includes the postseason)
-       college sports .... ESPN team schedule, one call per HELD team (whole season in one response)
+       college sports .... ESPN team schedule per HELD team, two calls: regular season, then postseason
+                           (ESPN's schedule is regular-season only unless `seasontype=3` is asked for)
        fetchScheduledGames  validates with Zod, maps ESPN status to GameStatus, ScheduledGame facts
        upsertGames ........ participant ids mapped per sport, only new or changed rows written
                             (idempotent on sport + ESPN event id)
