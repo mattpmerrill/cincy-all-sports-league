@@ -22,6 +22,14 @@ describe("getRules", () => {
     );
   });
 
+  it("tells members a bowl win counts and playoff games pay round points, in either mode", async () => {
+    for (const mode of ["cumulative", "highest_only"] as const) {
+      const body = (await rules(mode, null))?.notes.playoffs.body ?? "";
+      expect(body).toContain("a bowl win counts as a win");
+      expect(body).toContain("Playoff games pay the round points instead");
+    }
+  });
+
   it("explains the major cap only for sports that have one", async () => {
     const view = await rules("cumulative", 50);
     expect(view?.sports.find((s) => s.code === "pga")?.majorCapNote).toBe(

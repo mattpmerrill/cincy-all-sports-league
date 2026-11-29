@@ -638,7 +638,7 @@
         },
         {
           "code": "win",
-          "label": "Regular-season win",
+          "label": "Regular-season or bowl win",
           "kind": "per_win",
           "points": 4.1,
           "is_championship": false

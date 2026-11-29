@@ -64,7 +64,7 @@ from (values
   ('ncaaf', 'cfp_semifinal', 'CFP Semifinal appearance', 'playoff_milestone', 30, null, null, false, 30),
   ('ncaaf', 'cfp_quarterfinal', 'CFP Quarterfinal appearance', 'playoff_milestone', 20, null, null, false, 40),
   ('ncaaf', 'cfp_first_round', 'CFP First Round appearance', 'playoff_milestone', 10, null, null, false, 50),
-  ('ncaaf', 'win', 'Regular-season win', 'per_win', 4.1, null, null, false, 60),
+  ('ncaaf', 'win', 'Regular-season or bowl win', 'per_win', 4.1, null, null, false, 60),
   ('ncaab', 'champion', 'National champion', 'playoff_milestone', 50, null, null, true, 10),
   ('ncaab', 'runner_up', 'National runner-up', 'playoff_milestone', 40, null, null, false, 20),
   ('ncaab', 'final_four', 'Final Four', 'playoff_milestone', 30, null, null, false, 30),

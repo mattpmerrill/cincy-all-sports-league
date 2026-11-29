@@ -186,7 +186,9 @@ function ResultRow({
 }
 
 const KIND_HINT: Record<string, string> = {
-  per_win: "Regular-season wins so far.",
+  // What counts differs by sport (football adds bowls, basketball adds conference tournaments), and
+  // the result type chosen above names it, so the hint does not repeat it.
+  per_win: "Wins so far, counted as the result type above says.",
   per_tie: "Ties (NFL) or draws (MLS).",
   final_rank_band: "The rank itself, inside this rule's range.",
 };
