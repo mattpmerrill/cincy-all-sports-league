@@ -2,13 +2,37 @@
 
 Where the project stands and how to pick it up. Update this at the end of each working session.
 
-**As of 2026-10-04.** Everything under "Shipped" and "What is live" is live on
+**As of 2026-11-29.** Everything under "Shipped" and "What is live" is live on
 https://www.cincysports.xyz, `main` is clean and deployed, and production has every migration in
-`supabase/migrations/` applied (46, checked on 2026-10-04). Weekly head-to-head matchups
-([issue #1](https://github.com/mattpmerrill/cincy-all-sports-league/issues/1)) shipped on the evening
-of 2026-10-04 (PR #5): the code is live and the `matchups` table is empty until the first rollover
-on Monday 2026-10-05 at 6:45 am Eastern. There are no side branches, worktrees or open pull
-requests.
+`supabase/migrations/` applied (47, checked on 2026-11-29). There are no side branches, worktrees or
+open pull requests. Weekly matchups have rolled every Monday since 2026-10-05 (8 weeks of 10
+pairings on 2026-11-29, 7 of them final).
+
+## Shipped 2026-11-29
+
+- **College football bowl wins** (PR #8, [ADR-008](decisions/ADR-008-college-football-bowl-wins.md)):
+  a bowl win counts as a win at the regular-season value, and a bowl loss shows in the record.
+  College Football Playoff games earn the round milestones only. The rule's label is now
+  "Regular-season or bowl win" (migration `20261130120000`, applied). A first-round bye needed no
+  change; a test pins it on the real 2025 feed. The season's playoff mode is `highest_only`, so a
+  bye team is paid for its deepest round (20 for the quarterfinal), not 10 plus 20.
+- **College postseason games on the Week tab** (PR #10): the college games feed read the
+  regular season only, so no bowl, Playoff or NCAA tournament game ever reached `games`. Each held
+  college team now gets a second ESPN call for its postseason schedule.
+- **Next.js 16.4.6** (PR #7): clears the 16 advisories `pnpm audit` listed against 16.3.6, two of
+  them critical.
+- **CI** (PR #7): GitHub Actions runs `pnpm check` on every pull request and on `main`. It does not
+  run `pnpm build`, because the build pre-renders `/rules` and `/sports` from a real database.
+- **Vercel preview builds are skipped** (PRs #9 and #11, `vercel.json`): only Production has the
+  app's environment, so every preview build had failed since at least 2026-10-03. The ignore step
+  skips a build only when `NEXT_PUBLIC_SUPABASE_URL` is missing. It must not read `VERCEL_ENV`:
+  this project does not expose system variables to the step, and the first version (PR #9) skipped
+  one production build for that reason (no outage; the previous build kept serving).
+- **Not verified:** `pnpm test:db` and `pnpm test:e2e` (Docker was not running), a browser look at
+  the Rules page and the admin results editor, and the bowl and Week-tab changes against live 2026
+  postseason data, which does not exist until the bracket and bowls are set in December. Check after
+  the first bowl (2026-12-12): a held team that wins its bowl gains one win and 4.1 points, and the
+  game shows on the Week tab.
 
 ## Weekly matchups (shipped 2026-10-04, first week opens 2026-10-05)
 
@@ -198,7 +222,8 @@ Open items, none urgent:
 - Run the PR #2 local checks listed under "Shipped" if they were never run, starting with
   `pnpm test:db` and `pnpm db:types`.
 - Every announcement email is sent. Nothing else is queued.
-- Ship weekly matchups, or decide not to (checklist above). It is built and reviewed on `feat/matchups`.
+- `shadcn` (a command-line tool) is listed under `dependencies` and accounts for most of the
+  remaining `pnpm audit --prod` findings. Only its `shadcn/tailwind.css` import is used at runtime.
 
 ## What is live
 
