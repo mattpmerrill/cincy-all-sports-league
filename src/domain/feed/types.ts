@@ -113,11 +113,30 @@ export type MatchupsWeekPayload = {
   pairings: MatchupsWeekPairing[];
 };
 
+/** The longest announcement title; the text itself is the message body (`MESSAGE_MAX_LENGTH`). */
+export const ANNOUNCEMENT_TITLE_MAX_LENGTH = 80;
+
+/**
+ * News from the commissioner. The text is the message body. `pinnedUntil` is an ISO 8601 UTC
+ * timestamp: the Standings page shows the post until then. Null means it never pins and lives in
+ * the feed only. Nothing sweeps the pin; it is read against the clock (see `isPinnedAnnouncement`).
+ */
+export type AnnouncementPayload = {
+  type: "announcement";
+  title: string;
+  pinnedUntil: string | null;
+};
+
 export type ScoreUpdatePayload = { type: "score_update"; items: ScoreUpdateItem[] };
 export type MoversPayload = { type: "movers"; date: string | null; items: MoverItem[] };
 
 export type LeaguePayload =
-  ScoreUpdatePayload | MoversPayload | TradePayload | FreeAgentMovePayload | MatchupsWeekPayload;
+  | ScoreUpdatePayload
+  | MoversPayload
+  | TradePayload
+  | FreeAgentMovePayload
+  | MatchupsWeekPayload
+  | AnnouncementPayload;
 
 export type Message = {
   id: string;

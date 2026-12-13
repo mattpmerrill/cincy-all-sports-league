@@ -80,6 +80,15 @@ export function LeagueBadge() {
 export function LeaguePostContent({ message }: { message: Message }) {
   const payload = message.payload;
 
+  if (payload?.type === "announcement") {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className={`${cardTitle} break-words`}>{payload.title}</p>
+        <p className="text-sm break-words whitespace-pre-wrap">{message.body}</p>
+      </div>
+    );
+  }
+
   if (payload?.type === "score_update") {
     const groups = groupScoreUpdateItems(payload.items);
     const shown = groups.slice(0, MAX_ROWS);

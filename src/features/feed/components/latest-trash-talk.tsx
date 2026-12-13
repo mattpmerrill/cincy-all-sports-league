@@ -11,6 +11,7 @@ const PREVIEW_COUNT = 3;
 /** The one-line summary of a message for the preview: league posts use their headline text. */
 function Line({ message, now }: { message: Message; now: Date }) {
   const isLeague = message.kind === "league";
+  const announcement = message.payload?.type === "announcement" ? message.payload : null;
   return (
     <li className="flex items-start gap-2.5 py-2">
       {isLeague || !message.author ? (
@@ -31,7 +32,12 @@ function Line({ message, now }: { message: Message; now: Date }) {
           {!isLeague && message.author ? (
             <span className="font-semibold">{message.author.displayName} </span>
           ) : null}
-          <span className={isLeague ? "text-text-muted" : "text-text"}>{message.body}</span>
+          <span className={isLeague ? "text-text-muted" : "text-text"}>
+            {announcement ? (
+              <span className="font-semibold text-text">{announcement.title} </span>
+            ) : null}
+            {message.body}
+          </span>
         </p>
         <span className="text-xs text-text-muted">
           {relativeTime(new Date(message.createdAt), now)}

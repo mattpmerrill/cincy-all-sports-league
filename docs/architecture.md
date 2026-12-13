@@ -288,6 +288,31 @@ shared with the feed post. The email goes out without the section if the read or
 fails, and the digest report says which of `included`, `none`, `read_failed` or `build_failed`
 happened.
 
+## Announcements
+
+The commissioner can post news that members see where they land. An announcement is a League post
+in the Feed (`messages.kind = 'league'`, payload `announcement` with a `title` and a `pinnedUntil`
+timestamp, the text in the message body) that also sits at the top of the Standings page until its
+pin ends, so it is not buried under automatic "Scores update" posts. No migration: the payload is
+the existing jsonb column.
+
+```
+write:  pnpm announce:post --title "..." --body "..." [--pin-hours 72] [--post]
+          -> domain buildAnnouncementPost (trim, title <= 80, text <= 500, pin as a UTC timestamp)
+          -> active season; newest announcement has the same title and text: "already posted"
+          -> repository insertLeague (secret-key client; dry run unless --post)
+read:   Standings page -> AnnouncementBanner -> safe feed read (failure: logged, banner left out)
+          -> feed service getPinnedAnnouncement -> repository latestAnnouncement (newest, kept)
+          -> domain isPinnedAnnouncement(message, now): pinnedUntil is set and after now
+```
+
+Pinning is derived, not stored: nothing sweeps an expired announcement, the read side compares
+`pinnedUntil` with the clock, and at the exact end time the pin is already over. After that the post
+is an ordinary Feed card. Only the newest announcement is considered, so posting a new one replaces
+the pinned one. A League post can be removed like any other (an admin soft-deletes it), which ends
+the pin at once. There is no admin form yet: the script is the only way to post, and it is run by
+hand against production with the secret key, after a dry run.
+
 ## Push flow
 
 Push alerts tell a member about a trade, a reply or reaction, or new points, on a device where they

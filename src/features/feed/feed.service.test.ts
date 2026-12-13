@@ -29,6 +29,9 @@ function setup(
     add?: FeedDeps["reactions"]["add"];
     notifier?: PushNotifier;
     reactionRows?: ReactionRow[];
+    /** The active season id; null for a league with no active season. */
+    season?: string | null;
+    latestAnnouncement?: Message | null;
   } = {},
 ) {
   const owners = new Set(opts.owners ?? [member.id, other.id]);
@@ -46,16 +49,20 @@ function setup(
   const listForMessages = vi.fn<FeedDeps["reactions"]["listForMessages"]>(
     async () => opts.reactionRows ?? [],
   );
+  const latestAnnouncement = vi.fn<FeedDeps["messages"]["latestAnnouncement"]>(
+    async () => opts.latestAnnouncement ?? null,
+  );
   // Records the deferred builds without running them, like `after()` before the response ends.
   const builds: Parameters<PushNotifier["notify"]>[0][] = [];
   const notifier: PushNotifier = opts.notifier ?? { notify: (build) => void builds.push(build) };
   const service = createFeedService({
     messages: {
-      getActiveSeasonId: async () => "season",
+      getActiveSeasonId: async () => (opts.season === undefined ? "season" : opts.season),
       getById,
       listPage: async () => ({ messages: stored, hasMore: false }),
       insertMember,
       softDelete,
+      latestAnnouncement,
     },
     reactions: { listForMessages, add, remove },
     teams: {
@@ -77,6 +84,7 @@ function setup(
     remove,
     getById,
     listForMessages,
+    latestAnnouncement,
     builds,
     alertsFrom,
   };
@@ -299,5 +307,87 @@ describe("reading", () => {
       ],
     });
     expect((await service.getLatest(2)).map((m) => m.id)).toEqual(["b", "c"]);
+  });
+
+  describe("with an announcement among the newest", () => {
+    // The service clock is 2026-09-29T13:00:00Z.
+    const news = (pinnedUntil: string | null) =>
+      message({
+        id: "news",
+        kind: "league",
+        author: null,
+        body: "Every win is back.",
+        payload: { type: "announcement", title: "Scores are fixed", pinnedUntil },
+      });
+    const latestIds = async (pinnedUntil: string | null) => {
+      const { service } = setup({
+        stored: [
+          news(pinnedUntil),
+          message({ id: "b" }),
+          message({ id: "c" }),
+          message({ id: "d" }),
+        ],
+      });
+      return (await service.getLatest(2)).map((m) => m.id);
+    };
+
+    it("leaves out a pinned one, because the banner shows it, and fills the list from the rest", async () => {
+      expect(await latestIds("2026-10-02T13:00:00Z")).toEqual(["b", "c"]);
+    });
+
+    it("includes one whose pin has ended, at the end time itself, or that never pinned", async () => {
+      expect(await latestIds("2026-09-29T12:59:59Z")).toEqual(["news", "b"]);
+      expect(await latestIds("2026-09-29T13:00:00Z")).toEqual(["news", "b"]);
+      expect(await latestIds(null)).toEqual(["news", "b"]);
+    });
+  });
+});
+
+describe("the pinned announcement", () => {
+  // The service clock is 2026-09-29T13:00:00Z.
+  const announcement = (over: Partial<Message> = {}, pinnedUntil: string | null = null): Message =>
+    message({
+      id: "news",
+      kind: "league",
+      author: null,
+      body: "Every win is back.",
+      payload: { type: "announcement", title: "Scores are fixed", pinnedUntil },
+      ...over,
+    });
+
+  it("is nothing without an active season, and does not look for one", async () => {
+    const { service, latestAnnouncement } = setup({
+      season: null,
+      latestAnnouncement: announcement({}, "2026-10-02T13:00:00Z"),
+    });
+    expect(await service.getPinnedAnnouncement()).toBeNull();
+    expect(latestAnnouncement).not.toHaveBeenCalled();
+  });
+
+  it("is nothing when no announcement was ever posted", async () => {
+    const { service, latestAnnouncement } = setup();
+    expect(await service.getPinnedAnnouncement()).toBeNull();
+    expect(latestAnnouncement).toHaveBeenCalledWith("season");
+  });
+
+  it("is the announcement while its pin has not ended", async () => {
+    const pinned = announcement({}, "2026-10-02T13:00:00Z");
+    const { service } = setup({ latestAnnouncement: pinned });
+    expect(await service.getPinnedAnnouncement()).toEqual(pinned);
+  });
+
+  it("is nothing once the pin ended, at the end time itself, or when it never pinned", async () => {
+    const at = (pinnedUntil: string | null) =>
+      setup({ latestAnnouncement: announcement({}, pinnedUntil) }).service;
+    expect(await at("2026-09-29T12:59:59Z").getPinnedAnnouncement()).toBeNull();
+    expect(await at("2026-09-29T13:00:00Z").getPinnedAnnouncement()).toBeNull();
+    expect(await at(null).getPinnedAnnouncement()).toBeNull();
+  });
+
+  it("is nothing for a removed announcement", async () => {
+    const { service } = setup({
+      latestAnnouncement: announcement({ deleted: true, body: "", payload: null }),
+    });
+    expect(await service.getPinnedAnnouncement()).toBeNull();
   });
 });
