@@ -43,7 +43,7 @@ export const SCORING_FIX_COPY = {
     {
       heading: "What we changed",
       bullets: [
-        "The app now asks ESPN for the regular season by name in every sport, so the same switch cannot bite basketball in March or the NFL in January.",
+        "The app now asks ESPN for the regular season by name, so the same switch cannot bite basketball in March or the NFL in January.",
         "A new safety check: if a score feed ever tries to take away wins a team already earned, the app refuses the update and keeps the scores you see.",
         "League announcements: news like this now shows at the top of the Standings page and in the Feed, so you never have to guess what is going on.",
       ],

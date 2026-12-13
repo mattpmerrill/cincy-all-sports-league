@@ -276,6 +276,15 @@ describe("renderScoringFixEmail", () => {
     }
   });
 
+  it("does not claim every sport is pinned to the regular season, in either version", async () => {
+    const { html, text } = await renderScoringFixEmail(props);
+    const bullet =
+      "The app now asks ESPN for the regular season by name, so the same switch cannot bite basketball in March or the NFL in January.";
+    expect(readable(html)).toContain(bullet);
+    expect(text).toContain(`* ${bullet}`);
+    expect(text).not.toContain("in every sport");
+  });
+
   it("links the standings from the button and the feed from the questions line", async () => {
     const { html, text } = await renderScoringFixEmail(props);
     expect(html).toContain(`href="${siteUrl}"`);
