@@ -130,13 +130,21 @@ export function createFeedService({
       };
     },
 
-    /** The newest few top-level, un-removed messages for the leaderboard card. */
+    /**
+     * The newest few top-level, un-removed messages for the leaderboard card. An announcement that
+     * is pinned right now is left out: the banner above this card already shows it. It returns
+     * once the pin ends, and it always stays in the feed itself.
+     */
     async getLatest(limit: number): Promise<Message[]> {
       const season = await messages.getActiveSeasonId();
       if (!season) return [];
-      // Over-fetch a little: removed messages are filtered out after the read.
+      // Over-fetch a little: removed messages and the pinned announcement are filtered out after
+      // the read, so the extra rows keep the list at `limit` when they are among the newest.
       const page = await messages.listPage(season, { limit: limit + 3, withReplies: false });
-      return page.messages.filter((m) => !m.deleted).slice(0, limit);
+      const at = now();
+      return page.messages
+        .filter((m) => !m.deleted && !isPinnedAnnouncement(m, at))
+        .slice(0, limit);
     },
 
     /** The announcement the Standings page pins right now, or null when none is (or none ever was). */

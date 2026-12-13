@@ -308,6 +308,39 @@ describe("reading", () => {
     });
     expect((await service.getLatest(2)).map((m) => m.id)).toEqual(["b", "c"]);
   });
+
+  describe("with an announcement among the newest", () => {
+    // The service clock is 2026-09-29T13:00:00Z.
+    const news = (pinnedUntil: string | null) =>
+      message({
+        id: "news",
+        kind: "league",
+        author: null,
+        body: "Every win is back.",
+        payload: { type: "announcement", title: "Scores are fixed", pinnedUntil },
+      });
+    const latestIds = async (pinnedUntil: string | null) => {
+      const { service } = setup({
+        stored: [
+          news(pinnedUntil),
+          message({ id: "b" }),
+          message({ id: "c" }),
+          message({ id: "d" }),
+        ],
+      });
+      return (await service.getLatest(2)).map((m) => m.id);
+    };
+
+    it("leaves out a pinned one, because the banner shows it, and fills the list from the rest", async () => {
+      expect(await latestIds("2026-10-02T13:00:00Z")).toEqual(["b", "c"]);
+    });
+
+    it("includes one whose pin has ended, at the end time itself, or that never pinned", async () => {
+      expect(await latestIds("2026-09-29T12:59:59Z")).toEqual(["news", "b"]);
+      expect(await latestIds("2026-09-29T13:00:00Z")).toEqual(["news", "b"]);
+      expect(await latestIds(null)).toEqual(["news", "b"]);
+    });
+  });
 });
 
 describe("the pinned announcement", () => {
