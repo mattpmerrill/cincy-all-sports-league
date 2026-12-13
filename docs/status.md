@@ -2,11 +2,55 @@
 
 Where the project stands and how to pick it up. Update this at the end of each working session.
 
-**As of 2026-11-29.** Everything under "Shipped" and "What is live" is live on
+**As of 2026-12-13.** Everything under "Shipped" and "What is live" is live on
 https://www.cincysports.xyz, `main` is clean and deployed, and production has every migration in
-`supabase/migrations/` applied (47, checked on 2026-11-29). There are no side branches, worktrees or
-open pull requests. Weekly matchups have rolled every Monday since 2026-10-05 (8 weeks of 10
-pairings on 2026-11-29, 7 of them final).
+`supabase/migrations/` applied (47, checked on 2026-11-29; nothing shipped since adds one). There
+are no side branches, worktrees or open pull requests. Weekly matchups have rolled every Monday
+since 2026-10-05.
+
+## Shipped 2026-12-13: the college football scoring drop
+
+- **What happened.** At 08:30 UTC on 2026-12-13 every college football win in production went to 0
+  and all 20 fantasy teams dropped by 28.7 to 53.3 points (league total 1808.2 to 1041.6). No code
+  had changed. ESPN moved college football to "Postseason" overnight, and a team schedule asked for
+  without a season type returns the current phase, not the regular season, so every record read
+  0-0 and sync wrote that over the real counts.
+- **The fix** (PR #13, [ADR-009](decisions/ADR-009-state-the-espn-season-type.md)): every
+  season-dependent ESPN call states its season type (`teamSchedule` requires it; pro standings pin
+  type 2, except MLS, whose regular season is type 1), the adapter rejects a schedule answered for
+  another season type, and the sync planner fails with `record_regressed` instead of lowering a win
+  or tie count by more than 1.
+- **Production restore.** After the deploy, one college football free-agent refresh and one
+  college football sync (the same cron routes pg_cron calls, 23:18 UTC) wrote the wins back: 20 held
+  teams and 243 free-agent rows, none left at 0, no record at 0-0. The 2026-12-13 snapshot was
+  rewritten at 1833.5 and every team is at or above its 2026-12-12 total. No trade, free-agent move
+  or banked score happened between the bad sync and the restore (the last move was 2026-12-07), so
+  no baseline was touched. The matchup week of 2026-12-07 was still open.
+- **League announcements** (PR #12): a feed post of type `announcement` with a title, shown as a
+  card in the Feed and pinned at the top of Standings until its `pinnedUntil`. Posted with
+  `pnpm announce:post` (dry run by default, `--post` to write, idempotent). There is no admin form.
+  While one is pinned, the "Latest trash talk" card leaves it out. "Announcements" in
+  [architecture](architecture.md) has the flow.
+- **Also in PR #12:** the hero headline was clipped on 320px-wide phones ("ALL-SPORTS LEAGU"); its
+  base size is now fluid. Measured at 320, 360, 375 and 390px.
+- **Told the league.** The announcement "Scoring bug fixed" is pinned until 2026-12-16 23:21 UTC,
+  and the one-off email (`pnpm announce:scoring-fix`, campaign `announce-scoring-fix-2026-12-13`)
+  went to 18 members; 1 had league email turned off. Do not send it again.
+- **Left as is.** The automatic "Scores update" post with the minus signs (2026-12-13) is still in
+  the Feed, followed by the one with the plus signs from the restore.
+- **Verified before merge:** `pnpm check`, `pnpm build` and the Playwright suite (20 of 20) on a
+  local Supabase stack; the new tests fail on the parent commit (33 of them); the branch's adapter
+  against live ESPN for college football, NFL, NBA, NHL and college basketball (college football
+  restored, the others equal to what was stored); the real sync route on the local stack restoring
+  wins, refusing a 5-win drop and accepting a 1-win correction.
+- **Not verified:** `pnpm test:db` (pgTAP) was not run; neither PR changes the schema. Pro standings
+  during a real pro postseason cannot be seen until the NFL playoffs in January 2027, and college
+  basketball's phase change not until March 2027: after each, look for failed `sync_runs` rows with
+  `record_regressed` or `espn_shape`. Whether push alerts went out for the minus-sign update is
+  unknown (`push_sends` is not readable with the publishable key). The email was looked at as
+  rendered HTML in a browser, not in a mail client. The Monday 2026-12-14 matchup rollover (10:45
+  UTC) has not happened yet: check that the week of 2026-12-07 finalized with week gains that do not
+  include the drop.
 
 ## Shipped 2026-11-29
 
