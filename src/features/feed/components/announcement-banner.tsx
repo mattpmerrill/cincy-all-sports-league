@@ -24,9 +24,7 @@ export async function AnnouncementBanner() {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
         <Megaphone aria-hidden="true" className="size-4 shrink-0 text-brand-bright" />
         <LeagueBadge />
-        <time dateTime={createdAt} title={posted.toLocaleString()}>
-          {relativeTime(posted, new Date())}
-        </time>
+        <time dateTime={createdAt}>{relativeTime(posted, new Date())}</time>
       </div>
       <h2
         id="pinned-announcement"
