@@ -65,7 +65,11 @@ pg_cron (every 30 min) -> POST /api/cron/sync (bearer CRON_SECRET, constant-time
      per sport, 4 at a time, failures isolated, each writing a sync_runs row:
        outside season window ........ skipped (noted once a day)
        ResultsProvider.fetchFacts ... records | stages (+bye implication) | majors | ranks
-       planSportSync (pure) ......... facts + existing rows -> upserts / deletes, locks respected
+                                      every season-dependent ESPN call states its season type and
+                                      the answer is checked against it (see "Season type" below)
+       planSportSync (pure) ......... facts + existing rows -> upserts / deletes, locks respected;
+                                      a win or tie count is never lowered by more than 1 (else the
+                                      sport run fails with record_regressed and writes nothing)
        applyChanges ................. idempotent upsert on (season, participant, rule, event)
        applyRecords ................. same fetch: participant_records, only rows that changed;
                                       a failure is logged and never fails the run
@@ -86,13 +90,13 @@ record ([ADR-001](decisions/ADR-001-scoring-in-domain-db-stores-facts.md) is unc
 
 - **Write.** The ESPN standings call (pro) or team schedule (college) that already feeds wins also
   carries losses, ties and NHL OT losses. `applyFacts` writes them right after the results, through
-  `data/participant-records.repository.ts`, from the same fetch (no extra ESPN calls). A college
-  football team costs a second call for its postseason schedule, because ESPN's team schedule is
-  regular-season only unless asked for the postseason; if either call fails the whole fetch fails,
-  so a win count is never written lower and then higher again. Only rows that
-  changed are written, so a quiet run touches nothing. Free agents ride the same path, in the 30-minute
-  run for league-wide feeds and in the daily pool job for college. A records failure is logged and
-  swallowed: it must not fail scoring, withhold the snapshot or delay score alerts. Because a loss
+  `data/participant-records.repository.ts`, from the same fetch (no extra ESPN calls). A team
+  schedule answers for one season type, so a college football team costs a second call for its
+  postseason schedule (regular season is `seasontype=2`, postseason is `seasontype=3`); if either
+  call fails, or answers for another season type, the whole fetch fails, so a win count is never
+  written lower and then higher again. Only rows that changed are written, so a quiet run touches
+  nothing. Free agents ride the same path, in the 30-minute run for league-wide feeds and in the
+  daily pool job for college. A records failure is logged and swallowed: it must not fail scoring, withhold the snapshot or delay score alerts. Because a loss
   changes a record but no score, a run whose only change is a record still drops the cached model.
 - **Read.** `LeagueData.records` carries every record of the season. `buildLeagueModel` attaches a
   `RecordLine` to each `ScoredPick` and `SportPickRow`; the free-agent board attaches one per row. The
@@ -110,6 +114,24 @@ of 60. See "Free-agent pool" below.
 
 The admin "Sync now" button runs the same service for one sport. Admin overrides are locked rows that sync never overwrites
 ([ADR-002](decisions/ADR-002-espn-public-api-with-admin-overrides.md)).
+
+### Season type
+
+ESPN answers a request that names no `seasontype` for the season's current phase, not for the
+regular season. On 2026-12-13 college football moved to its postseason overnight, a team schedule
+asked for without a season type returned only postseason events, and every college football win was
+written as 0 ([ADR-009](decisions/ADR-009-state-the-espn-season-type.md)). Three layers now stand
+between that and a score:
+
+- **State it.** `integrations/espn/season-types.ts` owns the numbers (1 preseason, 2 regular, 3
+  postseason). `espnUrls.teamSchedule` takes a required season type, so the compiler refuses a call
+  that forgets it, and the pro standings call is pinned to the regular season. MLS is the one
+  exception, because its regular season is ESPN type 1 and type 2 returns an empty table.
+- **Check it.** A schedule response carries `requestedSeason.type`. A mismatch with what was asked
+  is an `espn_shape` error for records and a failed request for the games feed. A sparse response
+  with no `requestedSeason` is accepted.
+- **Never trust a big drop.** The planner refuses to lower a stored win or tie count by more than 1
+  in one run (`MAX_RECORD_CORRECTION`). Locked rows are exempt, since sync never writes them.
 
 ## Trade flow
 
@@ -181,7 +203,8 @@ pg_cron (09:25 UTC daily)         -> POST /api/cron/games?range=weeks  (this wee
      in-season team sports only (season window touches the days), 3 sports at a time, failures isolated:
        pro sports ........ ESPN scoreboard, one call per Eastern day (includes the postseason)
        college sports .... ESPN team schedule per HELD team, two calls: regular season, then postseason
-                           (ESPN's schedule is regular-season only unless `seasontype=3` is asked for)
+                           (a schedule answers for one season type: `seasontype=2`, then `seasontype=3`;
+                           a response for another type counts as a failed request)
        fetchScheduledGames  validates with Zod, maps ESPN status to GameStatus, ScheduledGame facts
        upsertGames ........ participant ids mapped per sport, only new or changed rows written
                             (idempotent on sport + ESPN event id)
