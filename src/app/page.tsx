@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/features/auth/guards";
 import { claimTeamHref, viewerCanClaim } from "@/features/claims/claim-links";
 import { ClaimInvite } from "@/features/claims/components/claim-invite";
+import { AnnouncementBanner } from "@/features/feed/components/announcement-banner";
 import { LatestTrashTalk } from "@/features/feed/components/latest-trash-talk";
 import {
   MatchupStandingsFallback,
@@ -45,6 +46,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/">) 
     >
       <LeaderboardHero board={board} now={new Date()} className="lg:sticky lg:top-20" />
       <div className="flex flex-col gap-4">
+        <AnnouncementBanner />
         {!user && hasOpenTeams ? (
           <ClaimInvite claimed={board.claimedTeams} total={board.rows.length} />
         ) : null}

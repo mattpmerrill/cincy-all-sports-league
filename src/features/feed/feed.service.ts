@@ -1,7 +1,13 @@
 import type { FantasyTeamsRepository } from "@/data/fantasy-teams.repository";
 import type { MessagesRepository } from "@/data/messages.repository";
 import type { ReactionsRepository } from "@/data/reactions.repository";
-import type { Message, ReactionName, ReactionRow } from "@/domain/feed";
+import {
+  isPinnedAnnouncement,
+  type Message,
+  type PinnedAnnouncement,
+  type ReactionName,
+  type ReactionRow,
+} from "@/domain/feed";
 import { isAdminRole, type Actor } from "@/domain/membership/membership";
 import { reactionPushAlert, replyPushAlert, type PushNotifier } from "@/domain/push";
 import type { Logger } from "@/lib/logger";
@@ -10,7 +16,12 @@ import { err, ok, type AppError, type Result } from "@/lib/result";
 export type FeedDeps = {
   messages: Pick<
     MessagesRepository,
-    "getActiveSeasonId" | "getById" | "listPage" | "insertMember" | "softDelete"
+    | "getActiveSeasonId"
+    | "getById"
+    | "listPage"
+    | "insertMember"
+    | "softDelete"
+    | "latestAnnouncement"
   >;
   reactions: Pick<ReactionsRepository, "listForMessages" | "add" | "remove">;
   teams: Pick<FantasyTeamsRepository, "getOwnedBy">;
@@ -126,6 +137,14 @@ export function createFeedService({
       // Over-fetch a little: removed messages are filtered out after the read.
       const page = await messages.listPage(season, { limit: limit + 3, withReplies: false });
       return page.messages.filter((m) => !m.deleted).slice(0, limit);
+    },
+
+    /** The announcement the Standings page pins right now, or null when none is (or none ever was). */
+    async getPinnedAnnouncement(): Promise<PinnedAnnouncement | null> {
+      const season = await messages.getActiveSeasonId();
+      if (!season) return null;
+      const latest = await messages.latestAnnouncement(season);
+      return latest && isPinnedAnnouncement(latest, now()) ? latest : null;
     },
 
     getMessage: (id: string) => messages.getById(id),

@@ -10,6 +10,7 @@ import { logger, newCorrelationId } from "@/lib/logger";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createFeedService } from "./feed.service";
+import { createSafeFeedReads } from "./safe-reads";
 
 /**
  * Feed service acting as the visitor (signed in or anon), so RLS is the final authority. Push
@@ -38,3 +39,7 @@ export async function getFeedService() {
     logger: log,
   });
 }
+
+/** The feed reads for pages that must survive a feed failure: a failure is logged, not thrown. */
+export const getSafeFeedReads = () =>
+  createSafeFeedReads(getFeedService, logger.child({ scope: "feed" }));

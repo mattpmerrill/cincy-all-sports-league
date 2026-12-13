@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isWeekStart } from "@/domain/calendar";
 import { SPORT_CODES } from "@/domain/sports/sports";
-import { MATCHUPS_WEEK_OUTCOMES, OFFER_KINDS } from "./types";
+import { ANNOUNCEMENT_TITLE_MAX_LENGTH, MATCHUPS_WEEK_OUTCOMES, OFFER_KINDS } from "./types";
 import type { LeaguePayload } from "./types";
 
 const teamLink = z.object({ name: z.string(), slug: z.string() });
@@ -69,6 +69,11 @@ const leaguePayloadSchema = z.discriminatedUnion("type", [
       }),
     ),
     pairings: z.array(z.object({ home: teamLink, away: teamLink })),
+  }),
+  z.object({
+    type: z.literal("announcement"),
+    title: z.string().trim().min(1).max(ANNOUNCEMENT_TITLE_MAX_LENGTH),
+    pinnedUntil: z.iso.datetime().nullable().default(null),
   }),
   z.object({
     type: z.literal("trade_completed"),

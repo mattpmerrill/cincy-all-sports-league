@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseLeaguePayload } from "./payload-schema";
+import { ANNOUNCEMENT_TITLE_MAX_LENGTH } from "./types";
 
 describe("parseLeaguePayload", () => {
   it("round-trips a free-agent move payload", () => {
@@ -73,5 +74,47 @@ describe("parseLeaguePayload, matchups_week", () => {
     expect(parseLeaguePayload({ ...valid, weekStart: "2026-10-13" })).toBeNull(); // a Tuesday
     expect(parseLeaguePayload({ ...valid, weekStart: "2026-02-31" })).toBeNull();
     expect(parseLeaguePayload({ ...valid, weekStart: "next week" })).toBeNull();
+  });
+});
+
+describe("parseLeaguePayload, announcement", () => {
+  const valid = {
+    type: "announcement",
+    title: "Scores are fixed",
+    pinnedUntil: "2026-12-16T18:00:00.000Z",
+  };
+
+  it("round-trips a pinned announcement and one that never pins", () => {
+    expect(parseLeaguePayload(valid)).toEqual(valid);
+    expect(parseLeaguePayload({ ...valid, pinnedUntil: null })).toEqual({
+      ...valid,
+      pinnedUntil: null,
+    });
+  });
+
+  it("defaults a missing pin to null, so an older post never pins by accident", () => {
+    expect(parseLeaguePayload({ type: "announcement", title: "Hi" })).toEqual({
+      type: "announcement",
+      title: "Hi",
+      pinnedUntil: null,
+    });
+  });
+
+  it("returns null for an empty or too long title", () => {
+    expect(parseLeaguePayload({ ...valid, title: "" })).toBeNull();
+    expect(parseLeaguePayload({ ...valid, title: "   " })).toBeNull();
+    expect(
+      parseLeaguePayload({ ...valid, title: "x".repeat(ANNOUNCEMENT_TITLE_MAX_LENGTH) }),
+    ).not.toBeNull();
+    expect(
+      parseLeaguePayload({ ...valid, title: "x".repeat(ANNOUNCEMENT_TITLE_MAX_LENGTH + 1) }),
+    ).toBeNull();
+    expect(parseLeaguePayload({ ...valid, title: undefined })).toBeNull();
+  });
+
+  it("returns null when the pin is not a UTC timestamp, so the card shows the plain body", () => {
+    expect(parseLeaguePayload({ ...valid, pinnedUntil: "next Tuesday" })).toBeNull();
+    expect(parseLeaguePayload({ ...valid, pinnedUntil: "2026-12-16" })).toBeNull();
+    expect(parseLeaguePayload({ ...valid, pinnedUntil: 1_765_000_000 })).toBeNull();
   });
 });

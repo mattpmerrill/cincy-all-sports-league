@@ -9,6 +9,13 @@ test("leaderboard renders all 20 teams", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Standings" }).getByRole("listitem")).toHaveCount(20);
 });
 
+test("standings render with no announcement pinned", async ({ page }) => {
+  // A database with no announcement shows no banner, and the page must not depend on one.
+  await page.goto("/");
+  await expect(page.getByRole("list", { name: "Standings" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("a team page shows its 11 picks", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("list", { name: "Standings" }).getByRole("link").first().click();

@@ -191,6 +191,25 @@ export function createMessagesRepository(db: DbClient) {
       if (error) throw error;
     },
 
+    /**
+     * The newest announcement of the season that has not been removed. Whether it is still pinned
+     * is the domain's call (`isPinnedAnnouncement`), so an expiry never needs a query change.
+     */
+    async latestAnnouncement(seasonId: string): Promise<Message | null> {
+      const { data, error } = await db
+        .from("messages")
+        .select(SELECT)
+        .eq("season_id", seasonId)
+        .eq("kind", "league")
+        .eq("payload->>type", "announcement")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle<Row>();
+      if (error) throw error;
+      return data ? toMessage(data) : null;
+    },
+
     /** True when a league post of this type already exists for the day (movers are daily). */
     async hasLeaguePost(
       seasonId: string,
