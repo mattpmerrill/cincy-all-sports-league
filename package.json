@@ -24,6 +24,7 @@
     "announce:home-screen": "tsx --env-file=.env.local scripts/send-home-screen-announcement.ts",
     "announce:push-alerts": "tsx --env-file=.env.local scripts/send-push-alerts-announcement.ts",
     "announce:product-update": "tsx --env-file=.env.local scripts/send-product-update-announcement.ts",
+    "announce:scoring-fix": "tsx --env-file=.env.local scripts/send-scoring-fix-announcement.ts",
     "announce:post": "tsx --env-file=.env.local scripts/post-announcement.ts",
     "email:visuals": "tsx scripts/render-email-visuals.ts"
   },

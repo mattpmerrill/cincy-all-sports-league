@@ -23,6 +23,12 @@ import {
   SHOUT_OUT,
 } from "./product-update-email";
 import {
+  SCORING_FIX_COPY,
+  SCORING_FIX_FOOTER,
+  ScoringFixEmail,
+  type ScoringFixEmailProps,
+} from "./scoring-fix-email";
+import {
   PUSH_ALERT_TYPES,
   PUSH_ALERTS_NOTES,
   PUSH_ALERTS_STEPS,
@@ -214,4 +220,33 @@ export async function renderProductUpdateEmail(
 ): Promise<{ html: string; text: string }> {
   const html = await render(createElement(ProductUpdateEmail, props));
   return { html, text: renderProductUpdateText(props) };
+}
+
+/** Three bulleted sections and a closing line; the "claim your team" nudge does not apply. */
+function renderScoringFixText({ displayName, siteUrl }: ScoringFixEmailProps): string {
+  const { intro, sections, closing, button, questions } = SCORING_FIX_COPY;
+  return [
+    `Hi ${displayName},`,
+    "",
+    intro,
+    ...sections.flatMap((section) => [
+      "",
+      section.heading.toUpperCase(),
+      ...section.bullets.map((bullet) => `* ${bullet}`),
+    ]),
+    "",
+    closing,
+    "",
+    `${button}: ${siteUrl}`,
+    `${questions.lead} ${questions.link}: ${siteUrl}/feed`,
+    "",
+    SCORING_FIX_FOOTER,
+  ].join("\n");
+}
+
+export async function renderScoringFixEmail(
+  props: ScoringFixEmailProps,
+): Promise<{ html: string; text: string }> {
+  const html = await render(createElement(ScoringFixEmail, props));
+  return { html, text: renderScoringFixText(props) };
 }

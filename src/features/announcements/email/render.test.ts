@@ -10,8 +10,10 @@ import {
   renderHomeScreenEmail,
   renderProductUpdateEmail,
   renderPushAlertsLaunchEmail,
+  renderScoringFixEmail,
   renderTradesLaunchEmail,
 } from "./render";
+import { SCORING_FIX_COPY, SCORING_FIX_PREHEADER, SCORING_FIX_SUBJECT } from "./scoring-fix-email";
 
 const siteUrl = "https://www.cincysports.xyz";
 
@@ -232,5 +234,72 @@ describe("renderProductUpdateEmail", () => {
     expect(text).toContain(`${siteUrl}/me`);
     expect(html).not.toContain("\u2014");
     expect(text).not.toContain("\u2014");
+  });
+});
+
+describe("renderScoringFixEmail", () => {
+  const props = { displayName: "Sam", hasTeam: true, siteUrl };
+  // The HTML escapes quotes and apostrophes in text nodes; compare on what a reader sees.
+  const readable = (html: string) =>
+    html
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+
+  it("uses the agreed subject", () => {
+    expect(SCORING_FIX_SUBJECT).toBe("Scores are fixed: your college football points are back");
+  });
+
+  it("greets by name and carries every section heading and bullet in both versions", async () => {
+    const { html, text } = await renderScoringFixEmail(props);
+    const shown = readable(html);
+    expect(shown).toContain("Hi Sam,");
+    expect(text).toContain("Hi Sam,");
+    expect(shown).toContain(SCORING_FIX_COPY.intro);
+    expect(text).toContain(SCORING_FIX_COPY.intro);
+    expect(shown).toContain(SCORING_FIX_COPY.closing);
+    expect(text).toContain(SCORING_FIX_COPY.closing);
+    expect(SCORING_FIX_COPY.sections).toHaveLength(3);
+    for (const section of SCORING_FIX_COPY.sections) {
+      expect(shown).toContain(section.heading);
+      expect(text).toContain(section.heading.toUpperCase());
+      for (const bullet of section.bullets) {
+        expect(shown).toContain(bullet);
+        expect(text).toContain(`* ${bullet}`);
+      }
+    }
+  });
+
+  it("links the standings from the button and the feed from the questions line", async () => {
+    const { html, text } = await renderScoringFixEmail(props);
+    expect(html).toContain(`href="${siteUrl}"`);
+    expect(html).toContain("See the standings");
+    expect(html).toContain(`href="${siteUrl}/feed"`);
+    expect(html).toContain("Ask in the league feed");
+    expect(text).toContain(`See the standings: ${siteUrl}`);
+    expect(text).toContain(`Questions? Ask in the league feed: ${siteUrl}/feed`);
+  });
+
+  it("never nudges to claim a team, whether or not the member has one", async () => {
+    for (const hasTeam of [true, false]) {
+      const { html, text } = await renderScoringFixEmail({ ...props, hasTeam });
+      expect(html).not.toContain("Claim it on your profile");
+      expect(text).not.toContain(`${siteUrl}/me`);
+    }
+  });
+
+  it("closes with the one-time announcement sentence the other emails use", async () => {
+    const { html, text } = await renderScoringFixEmail(props);
+    const sentence =
+      "You're getting this one-time announcement because you have an account with Cincy's All-Sports League.";
+    expect(readable(html)).toContain(sentence);
+    expect(text).toContain(sentence);
+  });
+
+  it("keeps the subject, preheader, HTML and text free of em dashes", async () => {
+    const { html, text } = await renderScoringFixEmail(props);
+    for (const output of [SCORING_FIX_SUBJECT, SCORING_FIX_PREHEADER, html, text]) {
+      expect(output).not.toContain("\u2014");
+    }
   });
 });
