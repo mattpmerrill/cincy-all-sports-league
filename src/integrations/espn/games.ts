@@ -6,7 +6,7 @@ import type { ScheduledGame, ScheduledGameSide } from "./facts";
 import { getJson, mapWithConcurrency, type EspnClientOptions, type EspnError } from "./http";
 import { isPerTeamRecordsSport } from "./records";
 import { gamesScoreboardSchema, gamesTeamScheduleSchema, type GameEvent } from "./schemas";
-import { ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
+import { checkRequestedSeasonType, ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
 import { espnUrls } from "./urls";
 
 /** Inclusive Eastern calendar days, `YYYY-MM-DD`. */
@@ -203,7 +203,8 @@ async function fetchScoreboardGames(
  * College sports: each requested team's own schedule, with two calls per team. A team schedule
  * answers for one season type, and the call states which (left out, ESPN answers for the current
  * phase), so the regular season and the postseason (bowls, the Playoff, the NCAA tournament,
- * softball regionals onward) are two calls. There is no usable league-wide college feed
+ * softball regionals onward) are two calls. A response for a season type other than the one asked
+ * for is a failed request, like a network failure. There is no usable league-wide college feed
  * (hundreds of teams, most of them unheld), so only the held teams' ids are asked for. A game that
  * comes back more than once (from both calls, or from two held teams) is kept once.
  *
@@ -224,7 +225,9 @@ async function fetchTeamScheduleGames(
       gamesTeamScheduleSchema,
       options,
     );
-    return schedule.ok ? ok(schedule.value.events) : schedule;
+    if (!schedule.ok) return schedule;
+    const checked = checkRequestedSeasonType(schedule.value, seasonType, sportCode);
+    return checked.ok ? ok(checked.value.events) : checked;
   };
   // The second call waits for the first inside the same worker, not beside it, so the calls in
   // flight stay at FETCH_CONCURRENCY (a Promise.all of the two would double the bound).

@@ -376,6 +376,7 @@ describe("the 2026-12-13 incident (real ESPN schedules)", () => {
       ["2132", cincinnatiTrap2026],
     ] as const) {
       const schedule = teamScheduleSchema.parse(trap);
+      expect(schedule.requestedSeason?.type).toBe(3);
       expect(recordFromSchedule(schedule, team)).toMatchObject({ wins: 0, losses: 0, ties: 0 });
     }
   });
@@ -401,6 +402,71 @@ describe("the 2026-12-13 incident (real ESPN schedules)", () => {
     expect(calls).toEqual([
       "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/96/schedule?season=2027&seasontype=2",
     ]);
+  });
+});
+
+describe("fetchTeamRecords: the answer must be for the season type asked", () => {
+  const withRequested = (body: object, type: number) => ({ ...body, requestedSeason: { type } });
+
+  it("fails with espn_shape, naming the sport and both types, when ESPN answers for another type", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse(utahTrap2026));
+    const result = await fetchTeamRecords("ncaaf", 2026, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["254"],
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "espn_shape" } });
+    const message = !result.ok ? result.error.message : "";
+    expect(message).toContain("ncaaf");
+    expect(message).toContain("season type 3");
+    expect(message).toContain("2 was asked");
+    expect(message).not.toContain("Gasparilla");
+  });
+
+  it("checks the postseason call too, so a regular-season answer to it fails", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse(utahRegular2026));
+    const result = await fetchTeamRecords("ncaaf", 2026, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["254"],
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: "espn_shape", message: expect.stringContaining("season type 2 when 3") },
+    });
+  });
+
+  it("checks basketball's single call", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse(withRequested(kentuckyRegular2027, 3)));
+    const result = await fetchTeamRecords("ncaab", 2027, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["96"],
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "espn_shape" } });
+  });
+
+  it("accepts a sparse response with no requestedSeason at all", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse({ events: [] }));
+    const result = await fetchTeamRecords("ncaaf", 2027, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["254"],
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: [{ espnTeamId: "254", wins: 0, losses: 0, ties: 0, otLosses: 0 }],
+    });
+  });
+
+  it("accepts a response whose requestedSeason has no type", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse({ requestedSeason: {}, events: [] }));
+    const result = await fetchTeamRecords("ncaab", 2027, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["96"],
+    });
+    expect(result.ok).toBe(true);
   });
 });
 

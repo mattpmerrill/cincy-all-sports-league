@@ -3,7 +3,7 @@ import { SPORTS, type Sport, type SportCode } from "@/domain/sports/sports";
 import type { TeamRecord } from "./facts";
 import { getJson, mapWithConcurrency, type EspnClientOptions, type EspnError } from "./http";
 import { standingsSchema, teamScheduleSchema, type StandingsNode } from "./schemas";
-import { ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
+import { checkRequestedSeasonType, ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
 import { espnUrls } from "./urls";
 
 export type TeamRecordsOptions = EspnClientOptions & {
@@ -126,11 +126,7 @@ async function recordsFromTeamSchedules(
   options: EspnClientOptions,
 ): Promise<Result<TeamRecord[], EspnError>> {
   const results = await mapWithConcurrency(teamIds, TEAM_FETCH_CONCURRENCY, async (teamId) => {
-    const regular = await getJson(
-      espnUrls.teamSchedule(sport, teamId, espnSeason, ESPN_SEASON_TYPE.regular),
-      teamScheduleSchema,
-      options,
-    );
+    const regular = await getSchedule(sport, teamId, espnSeason, ESPN_SEASON_TYPE.regular, options);
     if (!regular.ok) return regular;
 
     const countsPostseasonGame = POSTSEASON_RECORD_GAMES[sport.code];
@@ -139,9 +135,11 @@ async function recordsFromTeamSchedules(
     // After the first call, not beside it, so at most TEAM_FETCH_CONCURRENCY calls are in flight.
     // A failure here fails the team, and so the whole fetch: a record built from the regular
     // season alone would drop wins and bring them back on the next run, posting false score changes.
-    const postseason = await getJson(
-      espnUrls.teamSchedule(sport, teamId, espnSeason, ESPN_SEASON_TYPE.postseason),
-      teamScheduleSchema,
+    const postseason = await getSchedule(
+      sport,
+      teamId,
+      espnSeason,
+      ESPN_SEASON_TYPE.postseason,
       options,
     );
     if (!postseason.ok) return postseason;
@@ -163,6 +161,23 @@ async function recordsFromTeamSchedules(
 
 type Schedule = ReturnType<typeof teamScheduleSchema.parse>;
 
+/** One team schedule for the season type asked for; a response for another type is an error. */
+async function getSchedule(
+  sport: Sport,
+  teamId: string,
+  espnSeason: number,
+  seasonType: EspnSeasonType,
+  options: EspnClientOptions,
+): Promise<Result<Schedule, EspnError>> {
+  const schedule = await getJson(
+    espnUrls.teamSchedule(sport, teamId, espnSeason, seasonType),
+    teamScheduleSchema,
+    options,
+  );
+  if (!schedule.ok) return schedule;
+  return checkRequestedSeasonType(schedule.value, seasonType, sport.code);
+}
+
 /**
  * A postseason schedule plus the sport's rule for which of its games count (see
  * `POSTSEASON_RECORD_GAMES`), given the game's lower-cased headline.
@@ -179,9 +194,10 @@ type PostseasonGames = { schedule: Schedule; countsGame: (headline: string) => b
  * ESPN files conference-tournament games under season type 2 (competition type "tournament",
  * headline like "Big 12 Tournament - Semifinal"), while the NCAA Tournament and other
  * postseason events are season type 3. `schedule` is only ever the response to a type 2 request
- * (ESPN answers for the current phase when none is stated, so the call always states it), but we
- * filter on `seasonType` anyway so a mixed response can never leak postseason games in. Football's
- * conference title games and softball's SEC tournament are type 2 too, so they count.
+ * (ESPN answers for the current phase when none is stated, so `getSchedule` always states it and
+ * rejects an answer for another type), but we filter on `seasonType` anyway so a mixed response can
+ * never leak postseason games in. Football's conference title games and softball's SEC tournament
+ * are type 2 too, so they count.
  *
  * Each response is read for its own season type only (2 from `schedule`, 3 from `postseason`), so
  * a game that appears in both is never counted twice.
