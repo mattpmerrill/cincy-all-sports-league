@@ -39,7 +39,8 @@ export function LeaderboardHero({
           : "Waiting for the first score update"}
       </p>
 
-      <h1 className="mt-4 text-[2.5rem] leading-[0.92] font-extrabold md:text-6xl lg:text-[2.25rem]">
+      {/* Fluid base: the nowrap second line is clipped by the card below ~381px at a fixed 2.5rem. */}
+      <h1 className="mt-4 text-[clamp(2rem,10.5vw,2.5rem)] leading-[0.92] font-extrabold md:text-6xl lg:text-[2.25rem]">
         Cincy&apos;s <span className="block whitespace-nowrap">All-Sports League</span>
       </h1>
       <p className="mt-2 text-sm text-text-muted">{board.seasonName} season, 20 teams, 11 sports</p>
