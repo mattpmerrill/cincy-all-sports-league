@@ -1035,6 +1035,151 @@ describe("refreshParticipants", () => {
   });
 });
 
+describe("a feed that lowers a win count by more than a correction", () => {
+  const stored = (participantId: string, quantity: number): ParticipantResultRow => ({
+    id: `row-${participantId}`,
+    participantId,
+    ruleId: "win",
+    quantity,
+    eventLabel: "",
+    source: "espn",
+    isLocked: false,
+    updatedAt: "2026-09-28T00:00:00Z",
+  });
+  const regressed =
+    "ESPN reported fewer wins or ties than stored for 1 participant (largest drop 13). Nothing was written.";
+  /** Every requested team went 0-0, like ESPN's postseason-phase answer on 2026-12-13. */
+  const zeroed = (request: FactsRequest) =>
+    Promise.resolve(
+      ok<SportFacts>({
+        records: request.externalIds.map((externalId) => ({
+          externalId,
+          wins: 0,
+          losses: 0,
+          ties: 0,
+          otLosses: 0,
+        })),
+      }),
+    );
+
+  it("fails the run with record_regressed and writes nothing, no snapshot, no cache drop", async () => {
+    const applyChanges = vi.fn(async () => ({ upserted: 0, deleted: 0 }));
+    const h = harness({
+      targets: [target("nfl")],
+      existing: [stored("nfl-p1", 13)],
+      facts: (_sport, request) => zeroed(request),
+      applyChanges,
+    });
+    const report = await h.service.syncLeague({ now: NOW });
+
+    expect(report).toMatchObject({ changed: false, snapshot: "not_needed" });
+    expect(report.sports[0]).toMatchObject({
+      sport: "nfl",
+      status: "failed",
+      code: "record_regressed",
+    });
+    expect(h.runs.finished[0]).toMatchObject({
+      status: "failed",
+      summary: { error: { code: "record_regressed", message: regressed } },
+    });
+    expect(applyChanges).not.toHaveBeenCalled();
+    expect(h.recordWrites).toEqual([]);
+    expect(h.snapshotWrites).toEqual([]);
+    expect(h.invalidate).not.toHaveBeenCalled();
+  });
+
+  it("still syncs a drop of one as a correction", async () => {
+    const h = harness({
+      targets: [target("nfl")],
+      existing: [stored("nfl-p1", 4)],
+      facts: () =>
+        Promise.resolve(
+          ok<SportFacts>({
+            records: [{ externalId: "1", wins: 3, losses: 0, ties: 0, otLosses: 0 }],
+          }),
+        ),
+    });
+    const report = await h.service.syncLeague({ now: NOW });
+    expect(report.sports[0]).toMatchObject({ status: "succeeded", upserted: 1 });
+  });
+
+  it("does not stop the other sports of the same run", async () => {
+    const h = harness({
+      targets: [target("nfl"), target("nba")],
+      existing: [stored("nfl-p1", 13)],
+      facts: (sport, request) =>
+        sport === "nfl"
+          ? zeroed(request)
+          : Promise.resolve(
+              ok<SportFacts>({
+                records: [{ externalId: "1", wins: 5, losses: 0, ties: 0, otLosses: 0 }],
+              }),
+            ),
+    });
+    const report = await h.service.syncLeague({ now: NOW });
+    expect(report.sports.map((o) => [o.sport, o.status])).toEqual([
+      ["nfl", "failed"],
+      ["nba", "succeeded"],
+    ]);
+  });
+
+  it("counts a free-agent chunk with a regression as a failed chunk and writes the others", async () => {
+    // fa0 sits in the first chunk of 60; every team is reported 2-0, so fa0 would drop from 5 to 2.
+    const h = harness({
+      targets: [target("ncaab", { freeAgents: freeAgents(130) })],
+      existing: [stored("fa0", 5)],
+      facts: (_sport, request) => recordsFor(request),
+    });
+    const report = await h.service.syncFreeAgents({ now: NOW, sport: "ncaab" });
+
+    expect(report.facts).toMatchObject({
+      status: "succeeded",
+      chunks: 3,
+      failedChunks: 1,
+      upserted: 70,
+    });
+    expect(h.applied.flatMap((a) => a.upserts.map((u) => u.participantId))).not.toContain("fa0");
+  });
+
+  it("fails the free-agent run, with the code, when every chunk regresses", async () => {
+    const h = harness({
+      targets: [target("ncaab", { freeAgents: freeAgents(70) })],
+      existing: [stored("fa0", 13), stored("fa60", 13)],
+      facts: (_sport, request) => zeroed(request),
+    });
+    const report = await h.service.syncFreeAgents({ now: NOW, sport: "ncaab" });
+
+    expect(report).toMatchObject({
+      changed: false,
+      facts: { status: "failed", failedChunks: 2, code: "record_regressed" },
+    });
+    expect(h.runs.finished[0]).toMatchObject({
+      status: "failed",
+      summary: { error: { code: "record_regressed", message: regressed } },
+    });
+    expect(h.applied).toEqual([]);
+    expect(h.recordWrites).toEqual([]);
+    expect(h.invalidate).not.toHaveBeenCalled();
+  });
+
+  it("makes refreshParticipants return the error, so a move on bad numbers is refused", async () => {
+    const h = harness({
+      targets: [target("ncaab", { freeAgents: freeAgents(2) })],
+      existing: [stored("fa0", 13)],
+      facts: (_sport, request) => zeroed(request),
+    });
+    const result = await h.service.refreshParticipants({
+      sport: "ncaab",
+      participantIds: ["fa0"],
+      now: NOW,
+    });
+
+    expect(result).toEqual({ ok: false, error: { code: "record_regressed", message: regressed } });
+    expect(h.applied).toEqual([]);
+    expect(h.recordWrites).toEqual([]);
+  });
+});
+
 describe("refreshFreeAgents", () => {
   const entry = (externalId: string, name: string) => ({
     externalId,

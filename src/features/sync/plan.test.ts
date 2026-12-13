@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_RECORD_CORRECTION,
   planSportSync,
   type ExistingResult,
   type PlanInput,
@@ -86,10 +87,10 @@ describe("wins and ties", () => {
     expect(settled.deleteIds).toEqual([]);
   });
 
-  it("resets an existing row to zero when the record is corrected downward", () => {
+  it("resets an existing row to zero when the record is corrected downward by one", () => {
     const result = plan({
       facts: { records: [{ externalId: "12", wins: 0, losses: 0, ties: 0, otLosses: 0 }] },
-      existing: [row({ id: "a", quantity: 2 })],
+      existing: [row({ id: "a", quantity: 1 })],
     });
     expect(result.upserts).toEqual([
       { participantId: "p-chiefs", ruleId: "r-win", quantity: 0, eventLabel: "" },
@@ -125,6 +126,138 @@ describe("wins and ties", () => {
       facts: { records: [{ externalId: "12", wins: 1, losses: 0, ties: 0, otLosses: 0 }] },
     });
     expect(result).toMatchObject({ ok: false, error: { code: "missing_rule" } });
+  });
+});
+
+describe("a win or tie count is never lowered by more than a correction", () => {
+  const record = (externalId: string, wins: number, ties = 0) => ({
+    externalId,
+    wins,
+    losses: 0,
+    ties,
+    otLosses: 0,
+  });
+  const fails = (input: Partial<PlanInput>) => {
+    const result = planSportSync({
+      rules: RULES,
+      participants: [CHIEFS, BILLS],
+      existing: [],
+      facts: {},
+      ...input,
+    });
+    if (result.ok) throw new Error("expected the plan to fail");
+    return result.error;
+  };
+
+  it("allows a correction of one (the constant says so)", () => {
+    expect(MAX_RECORD_CORRECTION).toBe(1);
+  });
+
+  it("fails a drop of 13 with record_regressed, naming the count and the largest drop", () => {
+    const error = fails({
+      facts: { records: [record("12", 0)] },
+      existing: [row({ id: "a", quantity: 13 })],
+    });
+    expect(error).toEqual({
+      code: "record_regressed",
+      message:
+        "ESPN reported fewer wins or ties than stored for 1 participant (largest drop 13). Nothing was written.",
+    });
+  });
+
+  it("still plans a drop of exactly one as an upsert", () => {
+    const result = plan({
+      facts: { records: [record("12", 12)] },
+      existing: [row({ id: "a", quantity: 13 })],
+    });
+    expect(result.upserts).toEqual([
+      { participantId: "p-chiefs", ruleId: "r-win", quantity: 12, eventLabel: "" },
+    ]);
+  });
+
+  it("fails a drop of two, the first one past a correction", () => {
+    const error = fails({
+      facts: { records: [record("12", 11)] },
+      existing: [row({ id: "a", quantity: 13 })],
+    });
+    expect(error.code).toBe("record_regressed");
+  });
+
+  it("applies the same rule to ties", () => {
+    const tied = row({ id: "t", ruleId: "r-tie", quantity: 3 });
+    expect(
+      plan({ facts: { records: [record("12", 5, 2)] }, existing: [tied] }).upserts,
+    ).toContainEqual({ participantId: "p-chiefs", ruleId: "r-tie", quantity: 2, eventLabel: "" });
+    expect(fails({ facts: { records: [record("12", 5, 1)] }, existing: [tied] })).toMatchObject({
+      code: "record_regressed",
+      message: expect.stringContaining("largest drop 2"),
+    });
+  });
+
+  it("lets a rise through, and a first row where none is stored", () => {
+    const result = plan({
+      facts: { records: [record("12", 14), record("2", 1)] },
+      existing: [row({ id: "a", quantity: 13 })],
+    });
+    expect(result.upserts.map((u) => [u.participantId, u.quantity])).toEqual([
+      ["p-chiefs", 14],
+      ["p-bills", 1],
+    ]);
+  });
+
+  it("does not fail for a locked row, and leaves it untouched", () => {
+    const result = plan({
+      facts: { records: [record("12", 0)] },
+      existing: [row({ id: "a", quantity: 13, isLocked: true })],
+    });
+    expect(result.upserts).toEqual([]);
+    expect(result.unchanged).toBe(1);
+  });
+
+  it("collects every regression into one error and reports the largest drop", () => {
+    const error = fails({
+      facts: { records: [record("12", 0, 0), record("2", 4, 0)] },
+      existing: [
+        row({ id: "a", quantity: 13 }),
+        row({ id: "b", participantId: BILLS.id, quantity: 9 }),
+        row({ id: "c", participantId: BILLS.id, ruleId: "r-tie", quantity: 3 }),
+      ],
+    });
+    expect(error).toEqual({
+      code: "record_regressed",
+      message:
+        "ESPN reported fewer wins or ties than stored for 2 participants (largest drop 13). Nothing was written.",
+    });
+  });
+
+  it("fails as one error when every participant goes from its count to 0 (the 2026-12-13 shape)", () => {
+    const teams = Array.from({ length: 20 }, (_, i) => ({
+      id: `p${i}`,
+      name: `Team ${i}`,
+      externalId: `e${i}`,
+    }));
+    const error = fails({
+      participants: teams,
+      facts: { records: teams.map((t) => record(t.externalId, 0)) },
+      existing: teams.map((t, i) =>
+        row({ id: `row${i}`, participantId: t.id, quantity: 7 + (i % 7) }),
+      ),
+    });
+    expect(error).toEqual({
+      code: "record_regressed",
+      message:
+        "ESPN reported fewer wins or ties than stored for 20 participants (largest drop 13). Nothing was written.",
+    });
+  });
+
+  it("puts no id, name or payload in the message, which is stored in a public table", () => {
+    const error = fails({
+      facts: { records: [record("12", 0)] },
+      existing: [row({ id: "row-secret-id", quantity: 13 })],
+    });
+    for (const leak of ["Chiefs", "p-chiefs", "row-secret-id", "12"]) {
+      expect(error.message.replace("largest drop 13", "")).not.toContain(leak);
+    }
   });
 });
 
