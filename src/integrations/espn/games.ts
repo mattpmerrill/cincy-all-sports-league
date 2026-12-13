@@ -6,6 +6,7 @@ import type { ScheduledGame, ScheduledGameSide } from "./facts";
 import { getJson, mapWithConcurrency, type EspnClientOptions, type EspnError } from "./http";
 import { isPerTeamRecordsSport } from "./records";
 import { gamesScoreboardSchema, gamesTeamScheduleSchema, type GameEvent } from "./schemas";
+import { checkRequestedSeasonType, ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
 import { espnUrls } from "./urls";
 
 /** Inclusive Eastern calendar days, `YYYY-MM-DD`. */
@@ -119,9 +120,6 @@ const inWindow = (game: ScheduledGame, window: GamesWindow): boolean => {
   return day >= window.from && day <= window.to;
 };
 
-/** ESPN's season type for preseason (exhibition) games. */
-const PRESEASON = 1;
-
 /**
  * True for an exhibition game. The refresh asks about a sport up to two weeks before its season
  * starts, which is exactly when the scoreboard is full of preseason games (NBA in October, MLB
@@ -129,7 +127,7 @@ const PRESEASON = 1;
  * showdowns. An event without a season type is kept: only an explicit preseason is dropped.
  */
 export const isPreseason = (event: GameEvent): boolean =>
-  (event.season?.type ?? event.seasonType?.type) === PRESEASON;
+  (event.season?.type ?? event.seasonType?.type) === ESPN_SEASON_TYPE.preseason;
 
 /**
  * Events to games inside the window, each ESPN event once (adjacent days can repeat one).
@@ -201,16 +199,14 @@ async function fetchScoreboardGames(
   return summarize(results, window);
 }
 
-/** ESPN's season type for the postseason: bowls, the Playoff, the NCAA tournament, regionals. */
-const POSTSEASON = 3;
-
 /**
- * College sports: each requested team's own schedule, with two calls per team. ESPN's team
- * schedule is season type 2 (regular season) only unless asked for the postseason, so the
- * postseason (bowls, the Playoff, the NCAA tournament, softball regionals onward) is a second
- * call. There is no usable league-wide college feed (hundreds of teams, most of them unheld), so
- * only the held teams' ids are asked for. A game that comes back more than once (from both calls,
- * or from two held teams) is kept once.
+ * College sports: each requested team's own schedule, with two calls per team. A team schedule
+ * answers for one season type, and the call states which (left out, ESPN answers for the current
+ * phase), so the regular season and the postseason (bowls, the Playoff, the NCAA tournament,
+ * softball regionals onward) are two calls. A response for a season type other than the one asked
+ * for is a failed request, like a network failure. There is no usable league-wide college feed
+ * (hundreds of teams, most of them unheld), so only the held teams' ids are asked for. A game that
+ * comes back more than once (from both calls, or from two held teams) is kept once.
  *
  * Each call is its own request. If one fails the other still feeds the games: a missing
  * postseason call costs that team's bowl until the next run (every refresh is an idempotent
@@ -223,19 +219,21 @@ async function fetchTeamScheduleGames(
   options: EspnClientOptions,
 ): Promise<Result<ScheduledGamesFeed, EspnError>> {
   const sport = SPORTS[sportCode];
-  const fetchEvents = async (teamId: string, seasonType?: number): Promise<EventsResult> => {
+  const fetchEvents = async (teamId: string, seasonType: EspnSeasonType): Promise<EventsResult> => {
     const schedule = await getJson(
       espnUrls.teamSchedule(sport, teamId, request.espnSeason, seasonType),
       gamesTeamScheduleSchema,
       options,
     );
-    return schedule.ok ? ok(schedule.value.events) : schedule;
+    if (!schedule.ok) return schedule;
+    const checked = checkRequestedSeasonType(schedule.value, seasonType, sportCode);
+    return checked.ok ? ok(checked.value.events) : checked;
   };
   // The second call waits for the first inside the same worker, not beside it, so the calls in
   // flight stay at FETCH_CONCURRENCY (a Promise.all of the two would double the bound).
   const perTeam = await mapWithConcurrency(teamIds, FETCH_CONCURRENCY, async (teamId) => {
-    const regular = await fetchEvents(teamId);
-    const postseason = await fetchEvents(teamId, POSTSEASON);
+    const regular = await fetchEvents(teamId, ESPN_SEASON_TYPE.regular);
+    const postseason = await fetchEvents(teamId, ESPN_SEASON_TYPE.postseason);
     return [regular, postseason];
   });
   return summarize(perTeam.flat(), request.window);

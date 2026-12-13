@@ -41,7 +41,7 @@ export type SyncPlan = {
   missingExternalIdCount: number;
 };
 
-export type PlanError = AppError<"missing_rule">;
+export type PlanError = AppError<"missing_rule" | "record_regressed">;
 
 export type PlanInput = {
   rules: readonly PlanRule[];
@@ -49,6 +49,15 @@ export type PlanInput = {
   existing: readonly ExistingResult[];
   facts: SportFacts;
 };
+
+/**
+ * How far one run may lower a stored win or tie count on a feed's word. One is allowed because a
+ * stat correction can take one back. A bigger drop is a feed problem, not a correction: on
+ * 2026-12-13 ESPN changed season phase and all 20 held college football teams went from their real
+ * win counts to 0 in one run, taking 29 to 53 points off every fantasy team. An admin can still
+ * set a lower number by hand in the results editor.
+ */
+export const MAX_RECORD_CORRECTION = 1;
 
 /** Majors where the finish earns nothing: no row, and any stale one is removed. */
 const NO_POINTS_FINISHES: ReadonlySet<string> = new Set(["earlier", "missed_cut"]);
@@ -65,6 +74,10 @@ const keyOf = (participantId: string, ruleId: string, eventLabel: string) =>
  * - Milestones are only ever added. A round reached is not retracted by a later, thinner fetch.
  * - Only facts about our picked participants are read; everything else in the feed is ignored.
  * - A fact that maps to no rule fails the whole plan: that is config drift, so it is loud.
+ * - A win or tie count is never lowered by more than `MAX_RECORD_CORRECTION` on a feed's word. If
+ *   any unlocked row would drop further, the whole plan fails and nothing is written: a feed that
+ *   suddenly reports far fewer wins is broken, and stale scores are better than wrong ones. A
+ *   rise, a missing row and a locked row are not affected.
  */
 export function planSportSync(input: PlanInput): Result<SyncPlan, PlanError> {
   const { rules, participants, existing, facts } = input;
@@ -100,6 +113,8 @@ export function planSportSync(input: PlanInput): Result<SyncPlan, PlanError> {
     if (!winRule) return missing("wins");
     const tieRule = rules.find((r) => r.kind === "per_tie");
     const byTeam = new Map(facts.records.map((r) => [r.externalId, r]));
+    // Largest drop per participant, over its win and tie counts, for the one error after the loop.
+    const regressions = new Map<string, number>();
     for (const p of participants) {
       if (!p.externalId) continue;
       const record = byTeam.get(p.externalId);
@@ -108,13 +123,29 @@ export function planSportSync(input: PlanInput): Result<SyncPlan, PlanError> {
         continue;
       }
       const write = (rule: PlanRule, quantity: number) => {
+        const current = existingByKey.get(keyOf(p.id, rule.id, ""));
+        // A locked row is never written, so what the feed says about it cannot hurt it.
+        const drop = current && !current.isLocked ? current.quantity - quantity : 0;
+        if (drop > MAX_RECORD_CORRECTION) {
+          regressions.set(p.id, Math.max(regressions.get(p.id) ?? 0, drop));
+        }
         // No row for a zero count unless one exists, so a corrected record can still reset it.
-        if (quantity > 0 || existingByKey.has(keyOf(p.id, rule.id, ""))) {
+        if (quantity > 0 || current) {
           want(p.id, rule.id, quantity);
         }
       };
       write(winRule, record.wins);
       if (tieRule) write(tieRule, record.ties);
+    }
+    if (regressions.size > 0) {
+      // Counts only: this message is stored in the public sync_runs table, so no ids or names.
+      const largest = Math.max(...regressions.values());
+      return err(
+        "record_regressed",
+        `ESPN reported fewer wins or ties than stored for ${regressions.size} ${
+          regressions.size === 1 ? "participant" : "participants"
+        } (largest drop ${largest}). Nothing was written.`,
+      );
     }
   }
 

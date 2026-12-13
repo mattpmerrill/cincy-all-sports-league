@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import handBuiltNflDay from "./__fixtures__/handbuilt-scoreboard-nfl-2026-10-04.json";
 import handBuiltCfbSchedule from "./__fixtures__/handbuilt-schedule-ncaaf-2132-2026.json";
 import handBuiltTbdOpponent from "./__fixtures__/handbuilt-schedule-ncaaf-georgia-cfp-quarterfinal-tbd-opponent.json";
+import utahRegular2026 from "./__fixtures__/schedule-ncaaf-utah-2026-regular.json";
+import utahTrap2026 from "./__fixtures__/schedule-ncaaf-utah-2026-no-seasontype-postseason-phase.json";
 import arizonaPostseason from "./__fixtures__/games-schedule-ncaab-arizona-2026-postseason.json";
 import miamiPostseason from "./__fixtures__/games-schedule-ncaaf-miami-2025-postseason.json";
 import utahPostseason from "./__fixtures__/games-schedule-ncaaf-utah-2025-postseason.json";
@@ -299,9 +301,9 @@ describe("fetchScheduledGames: college team schedules", () => {
       { fetchImpl, sleep: noSleep },
     );
     expect(calls.sort()).toEqual([
-      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2116/schedule?season=2026",
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2116/schedule?season=2026&seasontype=2",
       "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2116/schedule?season=2026&seasontype=3",
-      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2132/schedule?season=2026",
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2132/schedule?season=2026&seasontype=2",
       "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/2132/schedule?season=2026&seasontype=3",
     ]);
     expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual([
@@ -321,9 +323,9 @@ describe("fetchScheduledGames: college team schedules", () => {
 });
 
 describe("fetchScheduledGames: college postseason", () => {
-  // Recorded from ESPN on 2026-11-29. A team schedule is regular season only (season type 2)
-  // unless `&seasontype=3` is added, so each held team needs both calls. The scripted ESPN
-  // answers by that parameter, like the real one.
+  // Recorded from ESPN on 2026-11-29. A team schedule answers for one season type, the one in
+  // `&seasontype=`, so each held team needs both calls (2 and 3). The scripted ESPN answers by
+  // that parameter, like the real one.
   const FOOTBALL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams";
   const BASKETBALL =
     "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams";
@@ -391,7 +393,7 @@ describe("fetchScheduledGames: college postseason", () => {
     const { fetchImpl, calls } = scriptedFetch(utahSeason);
     const result = await fetchScheduledGames("ncaaf", footballRequest, options(fetchImpl));
     expect(calls).toEqual([
-      `${FOOTBALL}/254/schedule?season=2025`,
+      `${FOOTBALL}/254/schedule?season=2025&seasontype=2`,
       `${FOOTBALL}/254/schedule?season=2025&seasontype=3`,
     ]);
     expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 0 });
@@ -405,9 +407,9 @@ describe("fetchScheduledGames: college postseason", () => {
       options(fetchImpl),
     );
     expect([...calls].sort()).toEqual([
-      `${BASKETBALL}/12/schedule?season=2026`,
+      `${BASKETBALL}/12/schedule?season=2026&seasontype=2`,
       `${BASKETBALL}/12/schedule?season=2026&seasontype=3`,
-      `${BASKETBALL}/26/schedule?season=2026`,
+      `${BASKETBALL}/26/schedule?season=2026&seasontype=2`,
       `${BASKETBALL}/26/schedule?season=2026&seasontype=3`,
     ]);
   });
@@ -542,6 +544,65 @@ describe("fetchScheduledGames: college postseason", () => {
       games: [],
       skipped: 1,
     });
+  });
+});
+
+describe("fetchScheduledGames: the regular-season call states its season type", () => {
+  // Recorded from ESPN on 2026-12-13, when a football schedule asked for without a season type
+  // answered for the postseason phase, so the regular call must say `seasontype=2` itself.
+  const options = (fetchImpl: typeof fetch) => ({ fetchImpl, sleep: noSleep });
+  const request = {
+    window: { from: "2026-08-01", to: "2027-01-31" },
+    espnSeason: 2026,
+    espnTeamIds: ["254"],
+  };
+
+  it("sends seasontype=2 with the first call and seasontype=3 with the second", async () => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse({ events: [] }));
+    await fetchScheduledGames("ncaaf", request, options(fetchImpl));
+    expect(calls[0]).toMatch(/teams\/254\/schedule\?season=2026&seasontype=2$/);
+    expect(calls[1]).toMatch(/teams\/254\/schedule\?season=2026&seasontype=3$/);
+  });
+
+  it("reads Utah's 13 regular-season games from the response recorded for type 2", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      jsonResponse(url.includes("seasontype=2") ? utahRegular2026 : { events: [] }),
+    );
+    const result = await fetchScheduledGames("ncaaf", request, options(fetchImpl));
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 0 });
+    expect(result.ok && result.value.games).toHaveLength(13);
+  });
+});
+
+describe("fetchScheduledGames: the answer must be for the season type asked", () => {
+  const options = (fetchImpl: typeof fetch) => ({ fetchImpl, sleep: noSleep });
+  const request = {
+    window: { from: "2026-08-01", to: "2027-01-31" },
+    espnSeason: 2026,
+    espnTeamIds: ["254"],
+  };
+
+  it("counts a response for another season type as a failed request and takes no game from it", async () => {
+    // Every call is answered with the 2026-12-13 postseason-phase response, whatever it asked for.
+    const { fetchImpl } = scriptedFetch(() => jsonResponse(utahTrap2026));
+    const result = await fetchScheduledGames("ncaaf", request, options(fetchImpl));
+    // The regular call asked for type 2 and got 3: failed. The postseason call got what it asked for.
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 1 });
+    expect(result.ok && result.value.games.map((g) => g.espnEventId)).toEqual(["401874299"]);
+  });
+
+  it("is the typed error when every call is mismatched, like any other total failure", async () => {
+    const { fetchImpl } = scriptedFetch((url) =>
+      jsonResponse(url.includes("seasontype=3") ? utahRegular2026 : utahTrap2026),
+    );
+    const result = await fetchScheduledGames("ncaaf", request, options(fetchImpl));
+    expect(result).toMatchObject({ ok: false, error: { code: "espn_shape" } });
+  });
+
+  it("accepts a sparse response with no requestedSeason", async () => {
+    const { fetchImpl } = scriptedFetch(() => jsonResponse({ events: [] }));
+    const result = await fetchScheduledGames("ncaaf", request, options(fetchImpl));
+    expect(result.ok && result.value).toMatchObject({ requests: 2, failedRequests: 0 });
   });
 });
 

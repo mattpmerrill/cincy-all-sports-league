@@ -3,6 +3,7 @@ import { SPORTS, type Sport, type SportCode } from "@/domain/sports/sports";
 import type { TeamRecord } from "./facts";
 import { getJson, mapWithConcurrency, type EspnClientOptions, type EspnError } from "./http";
 import { standingsSchema, teamScheduleSchema, type StandingsNode } from "./schemas";
+import { checkRequestedSeasonType, ESPN_SEASON_TYPE, type EspnSeasonType } from "./season-types";
 import { espnUrls } from "./urls";
 
 export type TeamRecordsOptions = EspnClientOptions & {
@@ -18,22 +19,32 @@ const COLLEGE_SPORTS: ReadonlySet<SportCode> = new Set(["ncaaf", "ncaab", "ncaas
  */
 export const isPerTeamRecordsSport = (sport: SportCode): boolean => COLLEGE_SPORTS.has(sport);
 
-const PRO_STANDINGS_SPORTS: ReadonlySet<SportCode> = new Set([
-  "nfl",
-  "nba",
-  "nhl",
-  "mlb",
-  "mls",
-  "wnba",
-]);
+/**
+ * The pro leagues whose records come from one standings call, and the season type each call
+ * states. Left out, ESPN answers for the CURRENT phase, so a league in its playoffs would return
+ * the postseason table (NFL 2025 at `seasontype=3`: only the 14 playoff teams, with playoff
+ * records such as New England 3-1) and we would write those as the season record.
+ *
+ * `null` sends no season type, and only MLS needs that: its regular season is ESPN type 1, so
+ * `seasontype=2` returns an EMPTY table, while no season type returned the regular-season table
+ * on 2026-12-13, during the MLS playoffs. Verified the same day for the rest: `seasontype=2`
+ * returned byte-identical tables for NFL, NBA, NHL and MLB (WNBA is pinned like them, but its
+ * season is over and it was not compared). Re-check this table when ESPN changes a calendar.
+ */
+const PRO_STANDINGS_SEASON_TYPE: Partial<Record<SportCode, EspnSeasonType | null>> = {
+  nfl: ESPN_SEASON_TYPE.regular,
+  nba: ESPN_SEASON_TYPE.regular,
+  nhl: ESPN_SEASON_TYPE.regular,
+  mlb: ESPN_SEASON_TYPE.regular,
+  mls: null,
+  wnba: ESPN_SEASON_TYPE.regular,
+};
 const TEAM_FETCH_CONCURRENCY = 6;
-const REGULAR_SEASON = 2;
-const POSTSEASON = 3;
 
 /**
  * Which postseason games a college sport adds to a team's record, by the game's lower-cased
  * headline. The one owner of that knowledge: a sport listed here costs a second schedule call per
- * team (ESPN's team schedule is regular-season only unless asked for the postseason), and a sport
+ * team (a schedule answers for one season type, so the postseason is its own call), and a sport
  * missing here makes no postseason call at all. Basketball and softball are deliberately absent:
  * their postseason earns round milestones, never a win.
  */
@@ -48,8 +59,8 @@ const POSTSEASON_RECORD_GAMES: Partial<Record<SportCode, (headline: string) => b
 /**
  * Win-loss record per team.
  *
- * Pro leagues: one standings call, which already excludes the postseason and carries ties
- * (NFL) and draws (MLS, exposed as `ties`). NHL overtime losses are kept apart from `losses`
+ * Pro leagues: one standings call pinned to the regular season (see
+ * `PRO_STANDINGS_SEASON_TYPE`), which carries ties (NFL) and draws (MLS, exposed as `ties`). NHL overtime losses are kept apart from `losses`
  * (`otLosses`, ESPN's own split) so the NHL record can read W-L-OTL; scoring only uses wins.
  *
  * College: a team schedule per requested id, counted game by game, plus a second call for the
@@ -64,9 +75,9 @@ export async function fetchTeamRecords(
   const sport = SPORTS[sportCode];
   const wanted = options.espnTeamIds ? new Set(options.espnTeamIds) : null;
 
-  if (PRO_STANDINGS_SPORTS.has(sportCode)) {
+  if (sportCode in PRO_STANDINGS_SEASON_TYPE) {
     const standings = await getJson(
-      espnUrls.standings(sport, espnSeason),
+      espnUrls.standings(sport, espnSeason, PRO_STANDINGS_SEASON_TYPE[sportCode] ?? undefined),
       standingsSchema,
       options,
     );
@@ -115,11 +126,7 @@ async function recordsFromTeamSchedules(
   options: EspnClientOptions,
 ): Promise<Result<TeamRecord[], EspnError>> {
   const results = await mapWithConcurrency(teamIds, TEAM_FETCH_CONCURRENCY, async (teamId) => {
-    const regular = await getJson(
-      espnUrls.teamSchedule(sport, teamId, espnSeason),
-      teamScheduleSchema,
-      options,
-    );
+    const regular = await getSchedule(sport, teamId, espnSeason, ESPN_SEASON_TYPE.regular, options);
     if (!regular.ok) return regular;
 
     const countsPostseasonGame = POSTSEASON_RECORD_GAMES[sport.code];
@@ -128,9 +135,11 @@ async function recordsFromTeamSchedules(
     // After the first call, not beside it, so at most TEAM_FETCH_CONCURRENCY calls are in flight.
     // A failure here fails the team, and so the whole fetch: a record built from the regular
     // season alone would drop wins and bring them back on the next run, posting false score changes.
-    const postseason = await getJson(
-      espnUrls.teamSchedule(sport, teamId, espnSeason, POSTSEASON),
-      teamScheduleSchema,
+    const postseason = await getSchedule(
+      sport,
+      teamId,
+      espnSeason,
+      ESPN_SEASON_TYPE.postseason,
       options,
     );
     if (!postseason.ok) return postseason;
@@ -152,6 +161,23 @@ async function recordsFromTeamSchedules(
 
 type Schedule = ReturnType<typeof teamScheduleSchema.parse>;
 
+/** One team schedule for the season type asked for; a response for another type is an error. */
+async function getSchedule(
+  sport: Sport,
+  teamId: string,
+  espnSeason: number,
+  seasonType: EspnSeasonType,
+  options: EspnClientOptions,
+): Promise<Result<Schedule, EspnError>> {
+  const schedule = await getJson(
+    espnUrls.teamSchedule(sport, teamId, espnSeason, seasonType),
+    teamScheduleSchema,
+    options,
+  );
+  if (!schedule.ok) return schedule;
+  return checkRequestedSeasonType(schedule.value, seasonType, sport.code);
+}
+
 /**
  * A postseason schedule plus the sport's rule for which of its games count (see
  * `POSTSEASON_RECORD_GAMES`), given the game's lower-cased headline.
@@ -167,9 +193,11 @@ type PostseasonGames = { schedule: Schedule; countsGame: (headline: string) => b
  *
  * ESPN files conference-tournament games under season type 2 (competition type "tournament",
  * headline like "Big 12 Tournament - Semifinal"), while the NCAA Tournament and other
- * postseason events are season type 3. The team schedule returns type 2 by default, but we
- * filter on `seasonType` anyway so a mixed response can never leak postseason games in. Football's
- * conference title games and softball's SEC tournament are type 2 too, so they count.
+ * postseason events are season type 3. `schedule` is only ever the response to a type 2 request
+ * (ESPN answers for the current phase when none is stated, so `getSchedule` always states it and
+ * rejects an answer for another type), but we filter on `seasonType` anyway so a mixed response can
+ * never leak postseason games in. Football's conference title games and softball's SEC tournament
+ * are type 2 too, so they count.
  *
  * Each response is read for its own season type only (2 from `schedule`, 3 from `postseason`), so
  * a game that appears in both is never counted twice.
@@ -183,8 +211,9 @@ export function recordFromSchedule(
 ): TeamRecord {
   // A schedule has no overtime-loss concept (college has none), so `otLosses` stays 0.
   const record: TeamRecord = { espnTeamId, wins: 0, losses: 0, ties: 0, otLosses: 0 };
-  tally(record, schedule, REGULAR_SEASON, () => true);
-  if (postseason) tally(record, postseason.schedule, POSTSEASON, postseason.countsGame);
+  tally(record, schedule, ESPN_SEASON_TYPE.regular, () => true);
+  if (postseason)
+    tally(record, postseason.schedule, ESPN_SEASON_TYPE.postseason, postseason.countsGame);
   return record;
 }
 

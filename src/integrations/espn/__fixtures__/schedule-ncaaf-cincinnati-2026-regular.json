@@ -1,0 +1,702 @@
+{
+  "_comment": "teams/2132/schedule?season=2026&seasontype=2, recorded 2026-12-13. Cincinnati (2132): 12 completed games, 6-6. Trimmed to the fields the schemas read plus the event name and the top-level season and requestedSeason.",
+  "season": {
+    "year": 2026,
+    "type": 3,
+    "name": "Postseason",
+    "displayName": "2026",
+    "half": 1
+  },
+  "requestedSeason": {
+    "year": 2026,
+    "type": 2,
+    "name": "Regular Season",
+    "displayName": "2026"
+  },
+  "events": [
+    {
+      "id": "401856777",
+      "date": "2026-09-05T19:30Z",
+      "name": "Boston College Eagles at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-05T19:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 34.0,
+                "displayValue": "34"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 15.0,
+                "displayValue": "15"
+              },
+              "team": {
+                "id": "103",
+                "displayName": "Boston College Eagles",
+                "shortDisplayName": "Boston College",
+                "abbreviation": "BC",
+                "location": "Boston College"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856786",
+      "date": "2026-09-12T23:00Z",
+      "name": "Western Carolina Catamounts at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-12T23:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 62.0,
+                "displayValue": "62"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "2717",
+                "displayName": "Western Carolina Catamounts",
+                "shortDisplayName": "W Carolina",
+                "abbreviation": "WCU",
+                "location": "Western Carolina"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856797",
+      "date": "2026-09-19T19:30Z",
+      "name": "Miami (OH) RedHawks at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-19T19:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 35.0,
+                "displayValue": "35"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "193",
+                "displayName": "Miami (OH) RedHawks",
+                "shortDisplayName": "Miami OH",
+                "abbreviation": "M-OH",
+                "location": "Miami (OH)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856814",
+      "date": "2026-09-26T23:00Z",
+      "name": "Kansas State Wildcats at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-26T23:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 26.0,
+                "displayValue": "26"
+              },
+              "team": {
+                "id": "2306",
+                "displayName": "Kansas State Wildcats",
+                "shortDisplayName": "Kansas St",
+                "abbreviation": "KSU",
+                "location": "Kansas State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856820",
+      "date": "2026-10-04T03:00Z",
+      "name": "Cincinnati Bearcats at Arizona Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-04T03:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 34.0,
+                "displayValue": "34"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 7.0,
+                "displayValue": "7"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856829",
+      "date": "2026-10-17T16:00Z",
+      "name": "Cincinnati Bearcats at West Virginia Mountaineers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-17T16:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 45.0,
+                "displayValue": "45"
+              },
+              "team": {
+                "id": "277",
+                "displayName": "West Virginia Mountaineers",
+                "shortDisplayName": "West Virginia",
+                "abbreviation": "WVU",
+                "location": "West Virginia"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 42.0,
+                "displayValue": "42"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856840",
+      "date": "2026-10-24T16:00Z",
+      "name": "Texas Tech Red Raiders at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-24T16:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 37.0,
+                "displayValue": "37"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 24.0,
+                "displayValue": "24"
+              },
+              "team": {
+                "id": "2641",
+                "displayName": "Texas Tech Red Raiders",
+                "shortDisplayName": "Texas Tech",
+                "abbreviation": "TTU",
+                "location": "Texas Tech"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856848",
+      "date": "2026-10-31T19:45Z",
+      "name": "Utah Utes at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-31T19:45Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 25.0,
+                "displayValue": "25"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 49.0,
+                "displayValue": "49"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856851",
+      "date": "2026-11-07T20:30Z",
+      "name": "Cincinnati Bearcats at Houston Cougars",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-07T20:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "248",
+                "displayName": "Houston Cougars",
+                "shortDisplayName": "Houston",
+                "abbreviation": "HOU",
+                "location": "Houston"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 24.0,
+                "displayValue": "24"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856859",
+      "date": "2026-11-14T17:00Z",
+      "name": "Cincinnati Bearcats at Iowa State Cyclones",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-14T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 41.0,
+                "displayValue": "41"
+              },
+              "team": {
+                "id": "66",
+                "displayName": "Iowa State Cyclones",
+                "shortDisplayName": "Iowa State",
+                "abbreviation": "ISU",
+                "location": "Iowa State"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 13.0,
+                "displayValue": "13"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856867",
+      "date": "2026-11-21T17:00Z",
+      "name": "Colorado Buffaloes at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-21T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 35.0,
+                "displayValue": "35"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 28.0,
+                "displayValue": "28"
+              },
+              "team": {
+                "id": "38",
+                "displayName": "Colorado Buffaloes",
+                "shortDisplayName": "Colorado",
+                "abbreviation": "COLO",
+                "location": "Colorado"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856876",
+      "date": "2026-11-28T20:30Z",
+      "name": "Cincinnati Bearcats at BYU Cougars",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-28T20:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 42.0,
+                "displayValue": "42"
+              },
+              "team": {
+                "id": "252",
+                "displayName": "BYU Cougars",
+                "shortDisplayName": "BYU",
+                "abbreviation": "BYU",
+                "location": "BYU"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

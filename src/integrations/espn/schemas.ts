@@ -46,6 +46,11 @@ export const standingsSchema = standingsNode;
 
 // ---- Team schedule (college records) ----------------------------------------------------------
 
+// ESPN echoes the season type it answered for. Absent on a sparse response (a future season, a
+// postseason with nothing scheduled), so every key is optional and absence is not an error.
+// `season.type` beside it is the CURRENT phase, whatever was asked, so it must not be read here.
+const requestedSeason = z.object({ type: z.number().optional() }).optional();
+
 const scheduleCompetitor = z.object({
   winner: z.boolean().optional(),
   score: score.optional(),
@@ -53,6 +58,7 @@ const scheduleCompetitor = z.object({
 });
 
 export const teamScheduleSchema = z.object({
+  requestedSeason,
   events: z.array(
     z.object({
       seasonType: z.object({ type: z.number() }),
@@ -276,5 +282,8 @@ export type GameEvent = z.output<typeof gameEvent>;
 /** `/scoreboard?dates=YYYYMMDD` for a pro league: that day's events across the league. */
 export const gamesScoreboardSchema = z.object({ events: z.array(gameEvent) });
 
-/** `/teams/{id}/schedule`: one team's schedule for one season type (regular season unless `seasontype` is asked for). */
-export const gamesTeamScheduleSchema = z.object({ events: z.array(gameEvent) });
+/**
+ * `/teams/{id}/schedule`: one team's schedule for one season type, the one the request's
+ * `seasontype` names (left out, ESPN answers for the current phase, so the adapter always sends it).
+ */
+export const gamesTeamScheduleSchema = z.object({ requestedSeason, events: z.array(gameEvent) });
