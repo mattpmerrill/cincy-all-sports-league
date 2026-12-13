@@ -247,7 +247,13 @@ describe("renderScoringFixEmail", () => {
       .replace(/&amp;/g, "&");
 
   it("uses the agreed subject", () => {
-    expect(SCORING_FIX_SUBJECT).toBe("Scores are fixed: your college football points are back");
+    expect(SCORING_FIX_SUBJECT).toBe("Scoring bug fixed: your college football points are back");
+  });
+
+  it("headlines the bug, not the scores, so it cannot be read as rigged", async () => {
+    const { html } = await renderScoringFixEmail(props);
+    expect(html).toContain("Scoring bug fixed");
+    expect(html).not.toContain("Scores are fixed");
   });
 
   it("greets by name and carries every section heading and bullet in both versions", async () => {

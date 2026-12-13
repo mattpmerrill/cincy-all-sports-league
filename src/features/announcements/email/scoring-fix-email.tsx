@@ -15,7 +15,7 @@ import { base, type LaunchEmailProps, Note, para, SectionTitle } from "./parts";
 /** `hasTeam` is accepted so the runner can hand every email the same props; this one ignores it. */
 export type ScoringFixEmailProps = LaunchEmailProps;
 
-export const SCORING_FIX_SUBJECT = "Scores are fixed: your college football points are back";
+export const SCORING_FIX_SUBJECT = "Scoring bug fixed: your college football points are back";
 export const SCORING_FIX_PREHEADER =
   "A bug hid every team's college football wins on Sunday. They are all back.";
 
@@ -99,7 +99,7 @@ export function ScoringFixEmail({ displayName, siteUrl }: ScoringFixEmailProps) 
                 padding: "8px 0 0",
               }}
             >
-              Scores are fixed
+              Scoring bug fixed
             </Text>
           </Section>
 
