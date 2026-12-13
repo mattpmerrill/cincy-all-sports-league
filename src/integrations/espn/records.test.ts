@@ -4,11 +4,18 @@ import nhlStandings from "./__fixtures__/standings-nhl-handbuilt.json";
 import nfl2022 from "./__fixtures__/standings-nfl-2022.json";
 import nfl2026 from "./__fixtures__/standings-nfl-2026.json";
 import arizonaSchedule from "./__fixtures__/schedule-ncaab-arizona-2026.json";
+import kentuckyRegular2027 from "./__fixtures__/schedule-ncaab-kentucky-2027-regular.json";
+import cincinnatiPostseason2026 from "./__fixtures__/schedule-ncaaf-cincinnati-2026-postseason.json";
+import cincinnatiRegular2026 from "./__fixtures__/schedule-ncaaf-cincinnati-2026-regular.json";
+import cincinnatiTrap2026 from "./__fixtures__/schedule-ncaaf-cincinnati-2026-no-seasontype-postseason-phase.json";
 import cincinnatiPostseason from "./__fixtures__/schedule-ncaaf-cincinnati-2025-postseason.json";
 import georgiaPostseason from "./__fixtures__/schedule-ncaaf-georgia-2025-postseason.json";
 import miamiPostseason from "./__fixtures__/schedule-ncaaf-miami-2025-postseason.json";
 import utahPostseason from "./__fixtures__/schedule-ncaaf-utah-2025-postseason.json";
 import utahRegular from "./__fixtures__/schedule-ncaaf-utah-2025-regular.json";
+import utahPostseason2026 from "./__fixtures__/schedule-ncaaf-utah-2026-postseason.json";
+import utahRegular2026 from "./__fixtures__/schedule-ncaaf-utah-2026-regular.json";
+import utahTrap2026 from "./__fixtures__/schedule-ncaaf-utah-2026-no-seasontype-postseason-phase.json";
 import { fetchTeamRecords, recordFromSchedule, recordsFromStandings } from "./records";
 import { standingsSchema, teamScheduleSchema } from "./schemas";
 import { jsonResponse, noSleep, scriptedFetch } from "./test-utils";
@@ -170,7 +177,7 @@ describe("college football bowls (real 2025 ESPN schedules)", () => {
   type Body = Record<string, unknown>;
 
   /**
-   * Answers the regular-season call (no `seasontype`) and the postseason call (`seasontype=3`)
+   * Answers the regular-season call (`seasontype=2`) and the postseason call (`seasontype=3`)
    * for each team from its own pair of recorded responses.
    */
   const footballFetch = (teams: Record<string, { regular: Body; postseason: Body }>) =>
@@ -272,9 +279,9 @@ describe("college football bowls (real 2025 ESPN schedules)", () => {
     ]);
     expect([...calls].sort()).toEqual(
       [
-        espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025),
+        espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025, 2),
         espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025, 3),
-        espnUrls.teamSchedule(SPORTS.ncaaf, "2132", 2025),
+        espnUrls.teamSchedule(SPORTS.ncaaf, "2132", 2025, 2),
         espnUrls.teamSchedule(SPORTS.ncaaf, "2132", 2025, 3),
       ].sort(),
     );
@@ -316,21 +323,133 @@ describe("college football bowls (real 2025 ESPN schedules)", () => {
       });
       expect(result.ok).toBe(true);
       expect(calls).toHaveLength(2);
-      expect(calls.some((url) => url.includes("seasontype"))).toBe(false);
+      expect(calls.every((url) => url.endsWith("&seasontype=2"))).toBe(true);
     }
   });
 });
 
+describe("the 2026-12-13 incident (real ESPN schedules)", () => {
+  // ESPN moved college football to its postseason overnight. A schedule asked for without a
+  // season type then returned only the postseason (requestedSeason.type 3), so every team read
+  // 0-0. This answers by URL exactly as ESPN did that day, from responses recorded that day.
+  type Body = Record<string, unknown>;
+  const answers: Record<string, { trap: Body; regular: Body; postseason: Body }> = {
+    "254": { trap: utahTrap2026, regular: utahRegular2026, postseason: utahPostseason2026 },
+    "2132": {
+      trap: cincinnatiTrap2026,
+      regular: cincinnatiRegular2026,
+      postseason: cincinnatiPostseason2026,
+    },
+  };
+  const espnOn20261213 = (url: string) => {
+    const team = /teams\/(\d+)\/schedule/.exec(url)?.[1] ?? "";
+    const pair = answers[team];
+    if (!pair) return jsonResponse({}, 404);
+    const seasonType = /[?&]seasontype=(\d)/.exec(url)?.[1];
+    if (seasonType === "2") return jsonResponse(pair.regular);
+    if (seasonType === "3") return jsonResponse(pair.postseason);
+    return jsonResponse(pair.trap);
+  };
+
+  it("keeps Utah at 13-0 and Cincinnati at 6-6 instead of zeroing both", async () => {
+    const { fetchImpl, calls } = scriptedFetch(espnOn20261213);
+    const result = await fetchTeamRecords("ncaaf", 2026, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["254", "2132"],
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: [
+        { espnTeamId: "254", wins: 13, losses: 0, ties: 0, otLosses: 0 },
+        { espnTeamId: "2132", wins: 6, losses: 6, ties: 0, otLosses: 0 },
+      ],
+    });
+    // Nothing was asked without a season type: that call is the trap.
+    expect(calls.every((url) => /[?&]seasontype=[23]$/.test(url))).toBe(true);
+  });
+
+  it("pins the trap: the schedule asked for without a season type holds no regular season, so it reads 0-0", () => {
+    // The explicit season type is what does the work, not the filter in `recordFromSchedule`.
+    for (const [team, trap] of [
+      ["254", utahTrap2026],
+      ["2132", cincinnatiTrap2026],
+    ] as const) {
+      const schedule = teamScheduleSchema.parse(trap);
+      expect(recordFromSchedule(schedule, team)).toMatchObject({ wins: 0, losses: 0, ties: 0 });
+    }
+  });
+
+  it("reads the 13 regular-season games of the recorded type 2 response", () => {
+    expect(recordFromSchedule(teamScheduleSchema.parse(utahRegular2026), "254")).toMatchObject({
+      wins: 13,
+      losses: 0,
+    });
+  });
+
+  it("counts college basketball from the single seasontype=2 call, and makes no postseason call", async () => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse(kentuckyRegular2027));
+    const result = await fetchTeamRecords("ncaab", 2027, {
+      fetchImpl,
+      sleep: noSleep,
+      espnTeamIds: ["96"],
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: [{ espnTeamId: "96", wins: 8, losses: 3, ties: 0, otLosses: 0 }],
+    });
+    expect(calls).toEqual([
+      "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/96/schedule?season=2027&seasontype=2",
+    ]);
+  });
+});
+
+describe("fetchTeamRecords: pro standings state their season type", () => {
+  const asked = async (sport: "nfl" | "nba" | "nhl" | "mlb" | "mls" | "wnba") => {
+    const { fetchImpl, calls } = scriptedFetch(() => jsonResponse(nfl2026));
+    const result = await fetchTeamRecords(sport, 2026, { fetchImpl });
+    expect(result.ok).toBe(true);
+    expect(calls).toHaveLength(1);
+    return calls[0] ?? "";
+  };
+
+  it.each(["nfl", "nba", "nhl", "mlb", "wnba"] as const)(
+    "pins %s to the regular season (type 2)",
+    async (sport) => {
+      expect(await asked(sport)).toMatch(/\/standings\?season=2026&seasontype=2$/);
+    },
+  );
+
+  it("sends no season type for MLS, whose regular season is ESPN type 1 and type 2 is an empty table", async () => {
+    expect(await asked("mls")).toMatch(/\/standings\?season=2026$/);
+  });
+});
+
 describe("espnUrls.teamSchedule", () => {
-  it("asks for the regular season unless given a season type", () => {
-    expect(espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025)).toBe(
-      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/254/schedule?season=2025",
+  it("always states the season type, regular or postseason", () => {
+    expect(espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025, 2)).toBe(
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/254/schedule?season=2025&seasontype=2",
+    );
+    expect(espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025, 3)).toBe(
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/254/schedule?season=2025&seasontype=3",
     );
   });
 
-  it("adds seasontype=3 for the postseason", () => {
-    expect(espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025, 3)).toBe(
-      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/254/schedule?season=2025&seasontype=3",
+  it("refuses a call with no season type at compile time", () => {
+    // Never run: it only has to fail typecheck if the season type ever becomes optional again.
+    // @ts-expect-error the season type is required: ESPN's default is the current phase
+    const forgotten = () => espnUrls.teamSchedule(SPORTS.ncaaf, "254", 2025);
+    expect(forgotten).toBeTypeOf("function");
+  });
+});
+
+describe("espnUrls.standings", () => {
+  it("adds seasontype only when given", () => {
+    expect(espnUrls.standings(SPORTS.nfl, 2026, 2)).toBe(
+      "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2026&seasontype=2",
+    );
+    expect(espnUrls.standings(SPORTS.mls, 2026)).toBe(
+      "https://site.api.espn.com/apis/v2/sports/soccer/usa.1/standings?season=2026",
     );
   });
 });

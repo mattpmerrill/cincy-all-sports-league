@@ -1,0 +1,1644 @@
+{
+  "_comment": "teams/96/schedule?season=2027&seasontype=2, recorded 2026-12-13 (identical to the call with no seasontype today, because basketball is in its regular season). Kentucky (96): 32 games, 11 completed. Trimmed to the fields the schemas read plus the event name and the top-level season and requestedSeason.",
+  "season": {
+    "year": 2027,
+    "type": 2,
+    "name": "Regular Season",
+    "displayName": "2026-27",
+    "half": 1
+  },
+  "requestedSeason": {
+    "year": 2027,
+    "type": 2,
+    "name": "Regular Season",
+    "displayName": "2026-27"
+  },
+  "events": [
+    {
+      "id": "401921801",
+      "date": "2026-11-04T00:00Z",
+      "name": "Manhattan Jaspers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-04T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 85.0,
+                "displayValue": "85"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 57.0,
+                "displayValue": "57"
+              },
+              "team": {
+                "id": "2363",
+                "displayName": "Manhattan Jaspers",
+                "shortDisplayName": "Manhattan",
+                "abbreviation": "MAN",
+                "location": "Manhattan"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921802",
+      "date": "2026-11-07T00:00Z",
+      "name": "James Madison Dukes at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-07T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 89.0,
+                "displayValue": "89"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 80.0,
+                "displayValue": "80"
+              },
+              "team": {
+                "id": "256",
+                "displayName": "James Madison Dukes",
+                "shortDisplayName": "James Madison",
+                "abbreviation": "JMU",
+                "location": "James Madison"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401909786",
+      "date": "2026-11-11T02:58Z",
+      "name": "Kansas Jayhawks at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-11T02:58Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "State Farm Champions Classic"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 69.0,
+                "displayValue": "69"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 89.0,
+                "displayValue": "89"
+              },
+              "team": {
+                "id": "2305",
+                "displayName": "Kansas Jayhawks",
+                "shortDisplayName": "Kansas",
+                "abbreviation": "KU",
+                "location": "Kansas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921803",
+      "date": "2026-11-14T00:00Z",
+      "name": "Northern Arizona Lumberjacks at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-14T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 78.0,
+                "displayValue": "78"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 77.0,
+                "displayValue": "77"
+              },
+              "team": {
+                "id": "2464",
+                "displayName": "Northern Arizona Lumberjacks",
+                "shortDisplayName": "N Arizona",
+                "abbreviation": "NAU",
+                "location": "Northern Arizona"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921804",
+      "date": "2026-11-17T00:00Z",
+      "name": "Grambling Tigers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-17T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 88.0,
+                "displayValue": "88"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 59.0,
+                "displayValue": "59"
+              },
+              "team": {
+                "id": "2755",
+                "displayName": "Grambling Tigers",
+                "shortDisplayName": "Grambling",
+                "abbreviation": "GRAM",
+                "location": "Grambling"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401916290",
+      "date": "2026-11-21T01:00Z",
+      "name": "Kentucky Wildcats at Indiana Hoosiers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-21T01:00Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 90.0,
+                "displayValue": "90"
+              },
+              "team": {
+                "id": "84",
+                "displayName": "Indiana Hoosiers",
+                "shortDisplayName": "Indiana",
+                "abbreviation": "IU",
+                "location": "Indiana"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 76.0,
+                "displayValue": "76"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401919033",
+      "date": "2026-11-28T02:00Z",
+      "name": "Wichita State Shockers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-28T02:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final/OT"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 71.0,
+                "displayValue": "71"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 73.0,
+                "displayValue": "73"
+              },
+              "team": {
+                "id": "2724",
+                "displayName": "Wichita State Shockers",
+                "shortDisplayName": "Wichita St",
+                "abbreviation": "WICH",
+                "location": "Wichita State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401920430",
+      "date": "2026-12-03T00:15Z",
+      "name": "Kentucky Wildcats at Virginia Cavaliers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-03T00:15Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "SEC/ACC Men's Challenge"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 73.0,
+                "displayValue": "73"
+              },
+              "team": {
+                "id": "258",
+                "displayName": "Virginia Cavaliers",
+                "shortDisplayName": "Virginia",
+                "abbreviation": "UVA",
+                "location": "Virginia"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 76.0,
+                "displayValue": "76"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921805",
+      "date": "2026-12-05T18:00Z",
+      "name": "App State Mountaineers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-05T18:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 76.0,
+                "displayValue": "76"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 65.0,
+                "displayValue": "65"
+              },
+              "team": {
+                "id": "2026",
+                "displayName": "App State Mountaineers",
+                "shortDisplayName": "App State",
+                "abbreviation": "APP",
+                "location": "App State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921806",
+      "date": "2026-12-09T00:30Z",
+      "name": "Bryant Bulldogs at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-09T00:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 75.0,
+                "displayValue": "75"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 42.0,
+                "displayValue": "42"
+              },
+              "team": {
+                "id": "2803",
+                "displayName": "Bryant Bulldogs",
+                "shortDisplayName": "Bryant",
+                "abbreviation": "BRY",
+                "location": "Bryant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401918952",
+      "date": "2026-12-12T21:00Z",
+      "name": "Louisville Cardinals at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-12T21:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 68.0,
+                "displayValue": "68"
+              },
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 66.0,
+                "displayValue": "66"
+              },
+              "team": {
+                "id": "97",
+                "displayName": "Louisville Cardinals",
+                "shortDisplayName": "Louisville",
+                "abbreviation": "LOU",
+                "location": "Louisville"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401912714",
+      "date": "2026-12-19T19:30Z",
+      "name": "North Carolina Tar Heels at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-19T19:30Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "CBS Sports Classic"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "12/19 - 2:30 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "153",
+                "displayName": "North Carolina Tar Heels",
+                "shortDisplayName": "North Carolina",
+                "abbreviation": "UNC",
+                "location": "North Carolina"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401921807",
+      "date": "2026-12-22T18:00Z",
+      "name": "Sacred Heart Pioneers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-22T18:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "12/22 - 1:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "2529",
+                "displayName": "Sacred Heart Pioneers",
+                "shortDisplayName": "Sacred Heart",
+                "abbreviation": "SHU",
+                "location": "Sacred Heart"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401911400",
+      "date": "2026-12-29T00:00Z",
+      "name": "Gardner-Webb Runnin' Bulldogs at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-29T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "12/28 - 7:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "2241",
+                "displayName": "Gardner-Webb Runnin' Bulldogs",
+                "shortDisplayName": "Gardner-Webb",
+                "abbreviation": "GWEB",
+                "location": "Gardner-Webb"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902306",
+      "date": "2027-01-02T17:00Z",
+      "name": "Kentucky Wildcats at Oklahoma Sooners",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-02T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/2 - 12:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "201",
+                "displayName": "Oklahoma Sooners",
+                "shortDisplayName": "Oklahoma",
+                "abbreviation": "OU",
+                "location": "Oklahoma"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902314",
+      "date": "2027-01-06T00:00Z",
+      "name": "Ole Miss Rebels at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-06T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/5 - 7:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "145",
+                "displayName": "Ole Miss Rebels",
+                "shortDisplayName": "Ole Miss",
+                "abbreviation": "MISS",
+                "location": "Ole Miss"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902322",
+      "date": "2027-01-09T21:00Z",
+      "name": "Kentucky Wildcats at Missouri Tigers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-09T21:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/9 - 4:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "142",
+                "displayName": "Missouri Tigers",
+                "shortDisplayName": "Missouri",
+                "abbreviation": "MIZ",
+                "location": "Missouri"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902333",
+      "date": "2027-01-14T00:00Z",
+      "name": "LSU Tigers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-14T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/13 - 7:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "99",
+                "displayName": "LSU Tigers",
+                "shortDisplayName": "LSU",
+                "abbreviation": "LSU",
+                "location": "LSU"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902340",
+      "date": "2027-01-16T21:00Z",
+      "name": "Vanderbilt Commodores at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-16T21:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/16 - 4:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "238",
+                "displayName": "Vanderbilt Commodores",
+                "shortDisplayName": "Vanderbilt",
+                "abbreviation": "VAN",
+                "location": "Vanderbilt"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902346",
+      "date": "2027-01-21T01:30Z",
+      "name": "Kentucky Wildcats at Mississippi State Bulldogs",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-21T01:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/20 - 8:30 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "344",
+                "displayName": "Mississippi State Bulldogs",
+                "shortDisplayName": "Mississippi St",
+                "abbreviation": "MSST",
+                "location": "Mississippi State"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902354",
+      "date": "2027-01-23T19:00Z",
+      "name": "Tennessee Volunteers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-23T19:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/23 - 2:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "2633",
+                "displayName": "Tennessee Volunteers",
+                "shortDisplayName": "Tennessee",
+                "abbreviation": "TENN",
+                "location": "Tennessee"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902370",
+      "date": "2027-01-30T17:00Z",
+      "name": "Kentucky Wildcats at Texas Longhorns",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-01-30T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "1/30 - 12:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "251",
+                "displayName": "Texas Longhorns",
+                "shortDisplayName": "Texas",
+                "abbreviation": "TEX",
+                "location": "Texas"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902372",
+      "date": "2027-02-03T02:00Z",
+      "name": "Kentucky Wildcats at Ole Miss Rebels",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-03T02:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/2 - 9:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "145",
+                "displayName": "Ole Miss Rebels",
+                "shortDisplayName": "Ole Miss",
+                "abbreviation": "MISS",
+                "location": "Ole Miss"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902383",
+      "date": "2027-02-06T19:00Z",
+      "name": "Alabama Crimson Tide at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-06T19:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/6 - 2:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "333",
+                "displayName": "Alabama Crimson Tide",
+                "shortDisplayName": "Alabama",
+                "abbreviation": "ALA",
+                "location": "Alabama"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902388",
+      "date": "2027-02-11T01:00Z",
+      "name": "South Carolina Gamecocks at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-11T01:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/10 - 8:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "2579",
+                "displayName": "South Carolina Gamecocks",
+                "shortDisplayName": "South Carolina",
+                "abbreviation": "SC",
+                "location": "South Carolina"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902398",
+      "date": "2027-02-13T21:00Z",
+      "name": "Kentucky Wildcats at Tennessee Volunteers",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-13T21:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/13 - 4:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "2633",
+                "displayName": "Tennessee Volunteers",
+                "shortDisplayName": "Tennessee",
+                "abbreviation": "TENN",
+                "location": "Tennessee"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902401",
+      "date": "2027-02-17T00:00Z",
+      "name": "Kentucky Wildcats at Georgia Bulldogs",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-17T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/16 - 7:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "61",
+                "displayName": "Georgia Bulldogs",
+                "shortDisplayName": "Georgia",
+                "abbreviation": "UGA",
+                "location": "Georgia"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902412",
+      "date": "2027-02-20T05:00Z",
+      "name": "Arkansas Razorbacks at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-20T05:00Z",
+          "neutralSite": false,
+          "timeValid": false,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "TBD"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "8",
+                "displayName": "Arkansas Razorbacks",
+                "shortDisplayName": "Arkansas",
+                "abbreviation": "ARK",
+                "location": "Arkansas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902422",
+      "date": "2027-02-24T02:00Z",
+      "name": "Kentucky Wildcats at Vanderbilt Commodores",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-24T02:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "2/23 - 9:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "238",
+                "displayName": "Vanderbilt Commodores",
+                "shortDisplayName": "Vanderbilt",
+                "abbreviation": "VAN",
+                "location": "Vanderbilt"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902427",
+      "date": "2027-02-27T05:00Z",
+      "name": "Auburn Tigers at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-02-27T05:00Z",
+          "neutralSite": false,
+          "timeValid": false,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "TBD"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "2",
+                "displayName": "Auburn Tigers",
+                "shortDisplayName": "Auburn",
+                "abbreviation": "AUB",
+                "location": "Auburn"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902437",
+      "date": "2027-03-04T00:00Z",
+      "name": "Texas A&M Aggies at Kentucky Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-03-04T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "3/3 - 7:00 PM EST"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "245",
+                "displayName": "Texas A&M Aggies",
+                "shortDisplayName": "Texas A&M",
+                "abbreviation": "TA&M",
+                "location": "Texas A&M"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401902444",
+      "date": "2027-03-06T05:00Z",
+      "name": "Kentucky Wildcats at Florida Gators",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2027-03-06T05:00Z",
+          "neutralSite": false,
+          "timeValid": false,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_SCHEDULED",
+              "state": "pre",
+              "completed": false,
+              "shortDetail": "TBD"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "id": "57",
+                "displayName": "Florida Gators",
+                "shortDisplayName": "Florida",
+                "abbreviation": "FLA",
+                "location": "Florida"
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "id": "96",
+                "displayName": "Kentucky Wildcats",
+                "shortDisplayName": "Kentucky",
+                "abbreviation": "UK",
+                "location": "Kentucky"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

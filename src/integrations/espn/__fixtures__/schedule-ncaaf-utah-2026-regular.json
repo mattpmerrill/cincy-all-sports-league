@@ -1,0 +1,763 @@
+{
+  "_comment": "teams/254/schedule?season=2026&seasontype=2, recorded 2026-12-13. Utah (254): 13 completed games, 13-0 (12 games plus the Big 12 Championship, which ESPN files as season type 2). Top-level season is the current phase (3); requestedSeason is what was asked (2). Trimmed to the fields the schemas read plus the event name and the top-level season and requestedSeason.",
+  "season": {
+    "year": 2026,
+    "type": 3,
+    "name": "Postseason",
+    "displayName": "2026",
+    "half": 1
+  },
+  "requestedSeason": {
+    "year": 2026,
+    "type": 2,
+    "name": "Regular Season",
+    "displayName": "2026"
+  },
+  "events": [
+    {
+      "id": "401856768",
+      "date": "2026-09-04T01:00Z",
+      "name": "Idaho Vandals at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-04T01:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 66.0,
+                "displayValue": "66"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 14.0,
+                "displayValue": "14"
+              },
+              "team": {
+                "id": "70",
+                "displayName": "Idaho Vandals",
+                "shortDisplayName": "Idaho",
+                "abbreviation": "IDHO",
+                "location": "Idaho"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856670",
+      "date": "2026-09-13T02:30Z",
+      "name": "Arkansas Razorbacks at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-13T02:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 43.0,
+                "displayValue": "43"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 10.0,
+                "displayValue": "10"
+              },
+              "team": {
+                "id": "8",
+                "displayName": "Arkansas Razorbacks",
+                "shortDisplayName": "Arkansas",
+                "abbreviation": "ARK",
+                "location": "Arkansas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856801",
+      "date": "2026-09-19T19:30Z",
+      "name": "Utah State Aggies at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-19T19:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 33.0,
+                "displayValue": "33"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 0.0,
+                "displayValue": "0"
+              },
+              "team": {
+                "id": "328",
+                "displayName": "Utah State Aggies",
+                "shortDisplayName": "Utah State",
+                "abbreviation": "USU",
+                "location": "Utah State"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856816",
+      "date": "2026-09-26T19:30Z",
+      "name": "Utah Utes at Iowa State Cyclones",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-09-26T19:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 17.0,
+                "displayValue": "17"
+              },
+              "team": {
+                "id": "66",
+                "displayName": "Iowa State Cyclones",
+                "shortDisplayName": "Iowa State",
+                "abbreviation": "ISU",
+                "location": "Iowa State"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 31.0,
+                "displayValue": "31"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856827",
+      "date": "2026-10-11T00:00Z",
+      "name": "Kansas Jayhawks at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-11T00:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 41.0,
+                "displayValue": "41"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 24.0,
+                "displayValue": "24"
+              },
+              "team": {
+                "id": "2305",
+                "displayName": "Kansas Jayhawks",
+                "shortDisplayName": "Kansas",
+                "abbreviation": "KU",
+                "location": "Kansas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856833",
+      "date": "2026-10-18T02:15Z",
+      "name": "Utah Utes at Colorado Buffaloes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-18T02:15Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 24.0,
+                "displayValue": "24"
+              },
+              "team": {
+                "id": "38",
+                "displayName": "Colorado Buffaloes",
+                "shortDisplayName": "Colorado",
+                "abbreviation": "COLO",
+                "location": "Colorado"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 27.0,
+                "displayValue": "27"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856837",
+      "date": "2026-10-25T02:15Z",
+      "name": "Houston Cougars at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-25T02:15Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 21.0,
+                "displayValue": "21"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 13.0,
+                "displayValue": "13"
+              },
+              "team": {
+                "id": "248",
+                "displayName": "Houston Cougars",
+                "shortDisplayName": "Houston",
+                "abbreviation": "HOU",
+                "location": "Houston"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856848",
+      "date": "2026-10-31T19:45Z",
+      "name": "Utah Utes at Cincinnati Bearcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-10-31T19:45Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 25.0,
+                "displayValue": "25"
+              },
+              "team": {
+                "id": "2132",
+                "displayName": "Cincinnati Bearcats",
+                "shortDisplayName": "Cincinnati",
+                "abbreviation": "CIN",
+                "location": "Cincinnati"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 49.0,
+                "displayValue": "49"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856849",
+      "date": "2026-11-07T17:00Z",
+      "name": "BYU Cougars at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-07T17:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 28.0,
+                "displayValue": "28"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 20.0,
+                "displayValue": "20"
+              },
+              "team": {
+                "id": "252",
+                "displayName": "BYU Cougars",
+                "shortDisplayName": "BYU",
+                "abbreviation": "BYU",
+                "location": "BYU"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856864",
+      "date": "2026-11-15T03:30Z",
+      "name": "Utah Utes at Arizona Wildcats",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-15T03:30Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 39.0,
+                "displayValue": "39"
+              },
+              "team": {
+                "id": "12",
+                "displayName": "Arizona Wildcats",
+                "shortDisplayName": "Arizona",
+                "abbreviation": "ARIZ",
+                "location": "Arizona"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 40.0,
+                "displayValue": "40"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856872",
+      "date": "2026-11-22T02:00Z",
+      "name": "Utah Utes at TCU Horned Frogs",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-22T02:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": false,
+              "score": {
+                "value": 17.0,
+                "displayValue": "17"
+              },
+              "team": {
+                "id": "2628",
+                "displayName": "TCU Horned Frogs",
+                "shortDisplayName": "TCU",
+                "abbreviation": "TCU",
+                "location": "TCU"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": true,
+              "score": {
+                "value": 38.0,
+                "displayValue": "38"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401856880",
+      "date": "2026-11-28T02:00Z",
+      "name": "West Virginia Mountaineers at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-11-28T02:00Z",
+          "neutralSite": false,
+          "timeValid": true,
+          "notes": [],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 52.0,
+                "displayValue": "52"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 28.0,
+                "displayValue": "28"
+              },
+              "team": {
+                "id": "277",
+                "displayName": "West Virginia Mountaineers",
+                "shortDisplayName": "West Virginia",
+                "abbreviation": "WVU",
+                "location": "West Virginia"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401869533",
+      "date": "2026-12-05T01:00Z",
+      "name": "Texas Tech Red Raiders at Utah Utes",
+      "seasonType": {
+        "type": 2,
+        "name": "Regular Season"
+      },
+      "competitions": [
+        {
+          "date": "2026-12-05T01:00Z",
+          "neutralSite": true,
+          "timeValid": true,
+          "notes": [
+            {
+              "headline": "Edward Jones Big 12 Championship"
+            }
+          ],
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL",
+              "state": "post",
+              "completed": true,
+              "shortDetail": "Final"
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "winner": true,
+              "score": {
+                "value": 34.0,
+                "displayValue": "34"
+              },
+              "team": {
+                "id": "254",
+                "displayName": "Utah Utes",
+                "shortDisplayName": "Utah",
+                "abbreviation": "UTAH",
+                "location": "Utah"
+              }
+            },
+            {
+              "homeAway": "away",
+              "winner": false,
+              "score": {
+                "value": 33.0,
+                "displayValue": "33"
+              },
+              "team": {
+                "id": "2641",
+                "displayName": "Texas Tech Red Raiders",
+                "shortDisplayName": "Texas Tech",
+                "abbreviation": "TTU",
+                "location": "Texas Tech"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

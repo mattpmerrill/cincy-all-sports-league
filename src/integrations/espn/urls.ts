@@ -1,4 +1,5 @@
 import type { Sport } from "@/domain/sports/sports";
+import type { EspnSeasonType } from "./season-types";
 
 const SITE = "https://site.api.espn.com/apis/site/v2/sports";
 // Standings live under /apis/v2, not /apis/site/v2 (the site variant returns an empty shell).
@@ -14,15 +15,22 @@ export const espnUrls = {
     `${CORE}/${s.espnSport}/leagues/${s.espnLeague}/seasons/${season}/types/2/groups/${groupId}/teams?limit=1000`,
   coreAthlete: (s: Sport, season: number, athleteId: string) =>
     `${CORE}/${s.espnSport}/leagues/${s.espnLeague}/seasons/${season}/athletes/${encodeURIComponent(athleteId)}`,
-  standings: (s: Sport, season: number) => `${SITE_V2}/${path(s)}/standings?season=${season}`,
   /**
-   * One team's schedule. ESPN returns only the regular season (type 2) unless `seasonType` is
-   * given: the postseason (3) is a separate call.
+   * A league's standings table. Without `seasonType` ESPN answers for the current phase, so a pro
+   * league in its playoffs would return playoff records; `PRO_STANDINGS_SEASON_TYPE` in
+   * `records.ts` says which leagues are pinned.
    */
-  teamSchedule: (s: Sport, teamId: string, season: number, seasonType?: number) =>
-    `${SITE}/${path(s)}/teams/${encodeURIComponent(teamId)}/schedule?season=${season}${
+  standings: (s: Sport, season: number, seasonType?: EspnSeasonType) =>
+    `${SITE_V2}/${path(s)}/standings?season=${season}${
       seasonType === undefined ? "" : `&seasontype=${seasonType}`
     }`,
+  /**
+   * One team's schedule for one season type. Required, never defaulted: ESPN's answer without it
+   * is the CURRENT phase (the postseason once it starts), not the regular season, and the
+   * compiler should refuse a call that forgets. A single call never returns two types.
+   */
+  teamSchedule: (s: Sport, teamId: string, season: number, seasonType: EspnSeasonType) =>
+    `${SITE}/${path(s)}/teams/${encodeURIComponent(teamId)}/schedule?season=${season}&seasontype=${seasonType}`,
   /** `query` is ESPN's own filter string, e.g. `dates=202604` (a month) or `dates=20260420` (a day). */
   scoreboard: (s: Sport, query: string) => `${SITE}/${path(s)}/scoreboard?${query}&limit=1000`,
   /** One day's games: an ISO date (`2026-10-04`) becomes ESPN's `dates=20261004`. */
