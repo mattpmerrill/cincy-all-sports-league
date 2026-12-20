@@ -82,7 +82,15 @@ rule. A refused move costs no scores refresh. Where the games come from depends 
   from the moment we first saw it. We cannot know when it ended, and a lock that fails open is no
   lock, so the direction is conservative: a college team whose game ended 6 hours ago and had no
   row yet can be refused for an hour with "just ended" when it is in fact open.
-- A member sees the refusal only when they confirm a move. The board does not yet show which free
-  agents are locked.
+- The sport board marks a locked free agent with a "Playing" or "Just played" chip in place of the
+  Add button, to everyone who looks, since it is a fact about the game. The chip is a courtesy and
+  the check at confirm is the rule. The board applies the same rule to the cached games of the
+  current league week (the Week page's own read, so no extra query), and a failed read leaves the
+  chips off rather than failing the page. Two known limits, both ending in the same refusal at
+  confirm:
+  - A college game between two teams nobody holds is not stored, so that row shows Add until the
+    confirm fetches the game and refuses with the message.
+  - The board reads the current league week, so a Sunday-night game still settling after Monday
+    00:00 Eastern is in last week's read: the row shows Add and the confirm refuses it.
 - The league's rule changes in one place: the three constants in `game-lock.ts`, plus the Rules page
   wording.

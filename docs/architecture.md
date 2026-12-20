@@ -179,6 +179,10 @@ form -> Server Action (re-checks session) -> free-agents service
   -> revalidateLeague() drops the cached model
 ```
 
+The sport board marks locked free agents (a "Playing" or "Just played" chip instead of Add) from the
+cached games of the current league week, the same read the Week page uses; the check above is still
+the rule.
+
 Two teams racing for one free agent resolve to a single winner (`not_free_agent` for the loser).
 Browsing reads the 10-minute cached model, so a page can be a few minutes behind; the move itself
 never is. Like trades, a move never changes the leaderboard: earned points stay with the team.
