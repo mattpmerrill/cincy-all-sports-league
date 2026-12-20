@@ -5,6 +5,8 @@ export {
   moveWarning,
   sportLockedMessage,
 } from "./messages";
+export { LOCK_LOOKBACK_HOURS, MAX_GAME_HOURS, SETTLE_MINUTES, pickupLock } from "./game-lock";
+export type { PickupLock } from "./game-lock";
 export { freeAgentMovePost } from "./posts";
 export type { FreeAgentPost } from "./posts";
 export { freeAgentStatLine } from "./stats";
