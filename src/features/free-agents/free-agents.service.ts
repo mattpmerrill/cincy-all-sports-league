@@ -2,6 +2,7 @@ import type { FantasyTeamsRepository, TeamRef } from "@/data/fantasy-teams.repos
 import type { FreeAgentsRepository } from "@/data/free-agents.repository";
 import type { GamesRepository } from "@/data/games.repository";
 import type { TradeLiveScore, TradesRepository } from "@/data/trades.repository";
+import { clampWeekStart, easternWeekStart, weekInstants } from "@/domain/calendar";
 import {
   FREE_AGENT_MESSAGES,
   LOCK_LOOKBACK_HOURS,
@@ -21,6 +22,7 @@ import type {
   FreeAgentErrorCode,
   FreeAgentMove,
   MoveSideEffects,
+  PickupLock,
 } from "@/domain/free-agents";
 import {
   buildLeagueModel,
@@ -39,6 +41,7 @@ import type {
 import type { Actor } from "@/domain/membership/membership";
 import type { RecordLine } from "@/domain/records";
 import { isGameSport } from "@/domain/schedule";
+import type { Game } from "@/domain/schedule";
 import type { ParticipantScore } from "@/domain/scoring";
 import { SPORT_CODES, SPORTS } from "@/domain/sports/sports";
 import type { SportCode } from "@/domain/sports/sports";
@@ -91,6 +94,11 @@ export type FreeAgentsServiceDeps = {
   refreshGames: RefreshGames;
   /** Stored games, publicly readable; the pickup lock reads the added participant's recent ones. */
   games: Pick<GamesRepository, "listRecentForParticipants">;
+  /**
+   * The cached games of a season between two instants (`loadCachedGames`). The sport board reads
+   * the current league week through it, with the Week page's own arguments so both share one entry.
+   */
+  weekGames: (seasonId: string, fromIso: string, toIso: string) => Promise<Game[]>;
   now: () => Date;
   logger: Logger;
 };
@@ -127,6 +135,8 @@ export type FreeAgentRow = {
   statLine: string | null;
   /** Record or ranking, to help a person choose; null while there is nothing to show. */
   record: RecordLine | null;
+  /** Why this participant cannot be added right now (ADR-010); null when it is open. */
+  lock: PickupLock;
 };
 
 /** Who is looking, and whether they may move. */
@@ -235,6 +245,27 @@ function checkMove(
 export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
   const modelOf = (data: LeagueData, now: Date) => buildLeagueModel(data, easternDate(now));
 
+  /**
+   * The current league week's stored games, for the board's lock chips. The chip is a courtesy
+   * and the check at confirm is the rule, so a failed read is logged and the board renders
+   * without chips instead of failing the page.
+   */
+  async function readWeekGames(data: LeagueData, sport: SportCode, now: Date): Promise<Game[]> {
+    // Clamped like the Week page, so out of season it still asks for the same cached entry.
+    const weekStart = clampWeekStart(
+      easternWeekStart(now),
+      data.season.startsOn,
+      data.season.endsOn,
+    );
+    const { from, to } = weekInstants(weekStart);
+    try {
+      return await deps.weekGames(data.season.id, from.toISOString(), to.toISOString());
+    } catch (error) {
+      deps.logger.warn("free-agent board games read failed", { sport, error });
+      return [];
+    }
+  }
+
   return {
     // ===== reads =====
     // Both read the cached league: browsing may be up to ten minutes behind, a move never is.
@@ -282,10 +313,13 @@ export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
      */
     async getSportBoard(viewer: Viewer | null, sport: SportCode): Promise<SportBoard | null> {
       const now = deps.now();
-      const [data, ownedTeam, pool] = await Promise.all([
-        deps.loadCachedData(),
+      const cached = deps.loadCachedData();
+      const [data, ownedTeam, pool, games] = await Promise.all([
+        cached,
         viewer ? deps.teams.getOwnedBy(viewer.id) : null,
         deps.pool.list(sport),
+        // The season id comes from the league read, so chain on it instead of waiting for both.
+        isGameSport(sport) ? cached.then((d) => (d ? readWeekGames(d, sport, now) : [])) : [],
       ]);
       if (!data) return null;
 
@@ -314,6 +348,7 @@ export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
             points: score.total,
             statLine: freeAgentStatLine(score),
             record: recordOf(sport, p.id),
+            lock: pickupLock(games, p.id, now),
           };
         })
         .sort((a, b) => b.points - a.points || byName(a.name, b.name) || byName(a.id, b.id));

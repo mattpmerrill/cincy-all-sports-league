@@ -73,6 +73,8 @@ type World = {
   /** The stored games the lock reads; the fake applies the same id and `since` filter as the repository. */
   games?: Game[];
   gamesRefresh?: Result<null, AppError>;
+  /** What the week read does: the stored games, or a throw. Defaults to no games. */
+  weekGames?: Game[] | Error;
   move?: Result<{ moveId: string }, FreeAgentError>;
 };
 
@@ -84,6 +86,7 @@ function setup(world: World = {}) {
   // Everything the move touches, in call order, to pin what happens before what.
   const events: string[] = [];
   const gameRefreshCalls: { sport: SportCode; ids: readonly string[] }[] = [];
+  const weekReads: { seasonId: string; fromIso: string; toIso: string }[] = [];
   const gameReads: { ids: readonly string[]; since: Date; afterRefresh: boolean }[] = [];
   const refreshCalls: { sport: SportCode; ids: readonly string[] }[] = [];
   const moveCalls: Record<string, unknown>[] = [];
@@ -136,6 +139,11 @@ function setup(world: World = {}) {
         );
       },
     },
+    weekGames: async (seasonId, fromIso, toIso) => {
+      weekReads.push({ seasonId, fromIso, toIso });
+      if (world.weekGames instanceof Error) throw world.weekGames;
+      return (world.weekGames ?? []).filter((g) => g.startsAt >= fromIso && g.startsAt < toIso);
+    },
     refreshFacts: async (sport, ids) => {
       events.push("refreshFacts");
       refreshCalls.push({ sport, ids });
@@ -154,6 +162,7 @@ function setup(world: World = {}) {
     refreshCalls,
     gameRefreshCalls,
     gameReads,
+    weekReads,
     events,
     moveCalls,
     openListings,
@@ -557,6 +566,7 @@ describe("getSportBoard", () => {
         points: 10,
         statLine: "5 wins",
         record: { kind: "record", text: "5-2", label: "Regular-season record" },
+        lock: null,
       },
       {
         id: "fa-bears",
@@ -566,6 +576,7 @@ describe("getSportBoard", () => {
         points: 6,
         statLine: "3 wins",
         record: null,
+        lock: null,
       },
       {
         id: "fa-cubs",
@@ -575,6 +586,7 @@ describe("getSportBoard", () => {
         points: 6,
         statLine: "3 wins",
         record: null,
+        lock: null,
       },
       {
         id: "fa-aardvarks",
@@ -584,6 +596,7 @@ describe("getSportBoard", () => {
         points: 0,
         statLine: null,
         record: null,
+        lock: null,
       },
     ]);
   });
@@ -650,6 +663,102 @@ describe("getSportBoard", () => {
       blockedReason: "The NFL season is over, so moves are closed.",
     });
     expect(result?.freeAgents.map((p) => p.id)).toEqual(["fa-nfl"]);
+  });
+
+  describe("pickup locks", () => {
+    const HOUR = 3_600_000;
+    const MIN = 60_000;
+    const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
+    const gameOf = (id: string, overrides: Partial<Game> = {}) =>
+      game({
+        sport: "mlb",
+        home: side(id),
+        away: side("someone-else"),
+        startsAt: ago(1 * HOUR),
+        ...overrides,
+      });
+    const lockOf = (rows: { id: string; lock: unknown }[] | undefined, id: string) =>
+      rows?.find((row) => row.id === id)?.lock;
+
+    it("marks a free agent whose game is on, and leaves the others open", async () => {
+      const { service } = setup({ weekGames: [gameOf("fa-zebras", { status: "in_progress" })] });
+      const result = await service.getSportBoard({ id: "u-me" }, "mlb");
+      expect(lockOf(result?.freeAgents, "fa-zebras")).toEqual({ state: "playing" });
+      expect(result?.freeAgents.filter((p) => p.lock !== null).map((p) => p.id)).toEqual([
+        "fa-zebras",
+      ]);
+    });
+
+    it("marks a free agent whose game just ended as settling", async () => {
+      const { service } = setup({
+        weekGames: [
+          gameOf("fa-cubs", {
+            status: "final",
+            startsAt: ago(4 * HOUR),
+            lastChangedAt: ago(10 * MIN),
+          }),
+          gameOf("fa-bears", {
+            status: "final",
+            startsAt: ago(6 * HOUR),
+            lastChangedAt: ago(90 * MIN),
+          }),
+        ],
+      });
+      const result = await service.getSportBoard({ id: "u-me" }, "mlb");
+      expect(lockOf(result?.freeAgents, "fa-cubs")).toEqual({ state: "settling" });
+      expect(lockOf(result?.freeAgents, "fa-bears")).toBeNull();
+    });
+
+    it("shows the lock to a visitor and to a member who cannot act: it is a fact about the game", async () => {
+      const weekGames = [gameOf("fa-zebras", { status: "in_progress" })];
+      const visitor = await setup({ weekGames }).service.getSportBoard(null, "mlb");
+      const stranger = await setup({ weekGames }).service.getSportBoard(
+        { id: "u-stranger" },
+        "mlb",
+      );
+      expect(lockOf(visitor?.freeAgents, "fa-zebras")).toEqual({ state: "playing" });
+      expect(lockOf(stranger?.freeAgents, "fa-zebras")).toEqual({ state: "playing" });
+    });
+
+    it("reads the Week page's own arguments, so the two share one cached entry", async () => {
+      const { service, weekReads } = setup();
+      await service.getSportBoard(null, "mlb");
+      // NOW is Tuesday 2026-09-29: the week is Monday 09-28 to Monday 10-05 in Eastern time (EDT).
+      expect(weekReads).toEqual([
+        {
+          seasonId: "s1",
+          fromIso: "2026-09-28T04:00:00.000Z",
+          toIso: "2026-10-05T04:00:00.000Z",
+        },
+      ]);
+    });
+
+    it("never reads games for an athlete sport and leaves every lock open", async () => {
+      const { service, weekReads } = setup({
+        weekGames: [gameOf("fa-wta", { status: "in_progress" })],
+      });
+      const result = await service.getSportBoard(null, "wta");
+      expect(weekReads).toEqual([]);
+      expect(result?.freeAgents.length).toBeGreaterThan(0);
+      expect(result?.freeAgents.every((p) => p.lock === null)).toBe(true);
+    });
+
+    it("still returns the board, with every lock open, when the games cannot be read", async () => {
+      const { service, deps } = setup({ weekGames: new Error("connection reset") });
+      const result = await service.getSportBoard({ id: "u-me" }, "mlb");
+      expect(result?.freeAgents.length).toBeGreaterThan(0);
+      expect(result?.freeAgents.every((p) => p.lock === null)).toBe(true);
+      expect(deps.logger.warn).toHaveBeenCalledWith(
+        "free-agent board games read failed",
+        expect.objectContaining({ sport: "mlb" }),
+      );
+    });
+
+    it("reads no games when there is no season", async () => {
+      const { service, weekReads } = setup({ cached: null });
+      expect(await service.getSportBoard(null, "mlb")).toBeNull();
+      expect(weekReads).toEqual([]);
+    });
   });
 
   it("counts the listings and offers a move would cancel", async () => {

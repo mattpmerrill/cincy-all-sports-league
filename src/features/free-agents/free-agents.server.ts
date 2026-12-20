@@ -1,6 +1,7 @@
 import "server-only";
 import { createFantasyTeamsRepository } from "@/data/fantasy-teams.repository";
 import { loadCachedPool } from "@/data/free-agents.cached";
+import { loadCachedGames } from "@/data/games.cached";
 import { createFreeAgentsRepository } from "@/data/free-agents.repository";
 import { createGamesRepository } from "@/data/games.repository";
 import { loadCachedLeagueData } from "@/data/league.cached";
@@ -26,6 +27,7 @@ async function build(refreshFacts: RefreshFacts, refreshGames: RefreshGames) {
     refreshGames,
     // Games are publicly readable, so the session client is enough.
     games: createGamesRepository(session),
+    weekGames: loadCachedGames,
     now: () => new Date(),
     logger: logger.child({ scope: "free-agents" }),
   });
