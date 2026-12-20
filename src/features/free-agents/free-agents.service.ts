@@ -1,14 +1,18 @@
 import type { FantasyTeamsRepository, TeamRef } from "@/data/fantasy-teams.repository";
 import type { FreeAgentsRepository } from "@/data/free-agents.repository";
+import type { GamesRepository } from "@/data/games.repository";
 import type { TradeLiveScore, TradesRepository } from "@/data/trades.repository";
 import {
   FREE_AGENT_MESSAGES,
+  LOCK_LOOKBACK_HOURS,
   NO_ACTIVE_SEASON_MESSAGE,
   freeAgentMovePost,
   freeAgentStatLine,
   freeAgentsIn,
   heldParticipantIds,
   moveSideEffects,
+  pickupLock,
+  pickupLockedMessage,
   sportLockedMessage,
   validateMove,
 } from "@/domain/free-agents";
@@ -34,6 +38,7 @@ import type {
 } from "@/domain/league";
 import type { Actor } from "@/domain/membership/membership";
 import type { RecordLine } from "@/domain/records";
+import { isGameSport } from "@/domain/schedule";
 import type { ParticipantScore } from "@/domain/scoring";
 import { SPORT_CODES, SPORTS } from "@/domain/sports/sports";
 import type { SportCode } from "@/domain/sports/sports";
@@ -55,6 +60,17 @@ export type RefreshFacts = (
   participantIds: readonly string[],
 ) => Promise<Result<null, AppError>>;
 
+/**
+ * Brings the stored games of these participants up to date, so the pickup lock reads a game that
+ * started a minute ago. Injected for the same reason as `RefreshFacts`. Ok includes "nothing to
+ * fetch" (a pro sport, whose games are already stored league-wide); an error means a live game
+ * might be hidden, and the move is refused.
+ */
+export type RefreshGames = (
+  sport: SportCode,
+  participantIds: readonly string[],
+) => Promise<Result<null, AppError>>;
+
 type FreeAgentReads = Pick<FreeAgentsRepository, "getParticipant" | "listRecentMoves">;
 type FreeAgentMutations = Pick<FreeAgentsRepository, "makeMove">;
 
@@ -72,9 +88,14 @@ export type FreeAgentsServiceDeps = {
   /** Trade listings live in the trades data layer; sharing the repository is allowed. */
   trades: Pick<TradesRepository, "listOpenListings">;
   refreshFacts: RefreshFacts;
+  refreshGames: RefreshGames;
+  /** Stored games, publicly readable; the pickup lock reads the added participant's recent ones. */
+  games: Pick<GamesRepository, "listRecentForParticipants">;
   now: () => Date;
   logger: Logger;
 };
+
+const HOUR_MS = 3_600_000;
 
 /** "Recent moves" is capped; the newest are the ones people look for. */
 const RECENT_MOVES_LIMIT = 30;
@@ -331,11 +352,15 @@ export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
      * database honest:
      *
      * 1. Check on cached data, so a junk request never costs an ESPN call.
-     * 2. Refresh the facts of exactly these two participants. A stale baseline would let the next
+     * 2. In a team sport, refresh the added participant's games and refuse the move while it is
+     *    playing or just finished (ADR-010). Its baseline is its live score now, which does not
+     *    yet hold the game being played. Only the added side is checked: dropping a team
+     *    mid-game gives up its pending win and nobody gains.
+     * 3. Refresh the facts of exactly the two participants. A stale baseline would let the next
      *    sync credit the previous holder's points to the new team, and a move cannot be undone,
      *    so if ESPN cannot answer nothing is written.
-     * 3. Load fresh data and validate again: the refresh can end a season or the race can be lost.
-     * 4. Price both participants from that fresh data, never from the cache.
+     * 4. Load fresh data and validate again: the refresh can end a season or the race can be lost.
+     * 5. Price both participants from that fresh data, never from the cache.
      *
      * Both ids must be uuids (the action's schema checks): `getParticipant` throws on anything else.
      */
@@ -358,7 +383,29 @@ export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
       const early = checkMove(modelOf(cached, now), team.id, request);
       if (!early.ok) return early;
 
-      // ----- 2. fresh facts for exactly the two participants -----
+      // ----- 2. the added participant's game, fresh -----
+      // `target` is set once the pre-check passed (a missing one is `not_found`); this narrows types.
+      if (isGameSport(sport) && target) {
+        const gamesRefreshed = await deps.refreshGames(sport, [addId]);
+        if (!gamesRefreshed.ok) {
+          // A lock that fails open is no lock, so an unanswered ESPN is a refusal.
+          deps.logger.warn("free-agent games refresh failed", {
+            sport,
+            code: gamesRefreshed.error.code,
+            message: gamesRefreshed.error.message,
+          });
+          return fail("facts_unavailable");
+        }
+        const recent = await deps.games.listRecentForParticipants(
+          [addId],
+          new Date(now.getTime() - LOCK_LOOKBACK_HOURS * HOUR_MS),
+        );
+        const lock = pickupLock(recent, addId, now);
+        if (lock)
+          return fail("game_in_progress", pickupLockedMessage(target.participant.name, lock));
+      }
+
+      // ----- 3. fresh facts for exactly the two participants -----
       const refreshed = await deps.refreshFacts(sport, [dropId, addId]);
       if (!refreshed.ok) {
         // The provider's message stays in the log; a person only ever sees ours.
@@ -370,14 +417,14 @@ export function createFreeAgentsService(deps: FreeAgentsServiceDeps) {
         return fail("facts_unavailable");
       }
 
-      // ----- 3. fresh data, validated again -----
+      // ----- 4. fresh data, validated again -----
       const fresh = await deps.loadFreshData();
       if (!fresh) return fail("invalid_sport", NO_ACTIVE_SEASON_MESSAGE);
       const late = checkMove(modelOf(fresh, now), team.id, request);
       if (!late.ok) return late;
       const { me } = late.value;
 
-      // ----- 4. live scores of both participants from the fresh facts -----
+      // ----- 5. live scores of both participants from the fresh facts -----
       const dropped = me.picks.find((p) => p.sport === sport)?.participant;
       // Both are set once the check passed (a missing target is `not_found`); this narrows types.
       if (!dropped || !target) return fail("not_found");

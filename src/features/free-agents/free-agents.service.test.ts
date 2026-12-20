@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { TeamRef } from "@/data/fantasy-teams.repository";
 import type { FreeAgentError } from "@/domain/free-agents";
 import type { LeagueData, ParticipantData } from "@/domain/league";
+import type { Game } from "@/domain/schedule";
+import { game, side } from "@/domain/schedule/fixtures";
 import { leagueData, record, wins } from "@/domain/league/fixtures";
 import type { Actor } from "@/domain/membership/membership";
 import type { SportCode } from "@/domain/sports/sports";
@@ -57,6 +59,7 @@ const POOL: Partial<Record<SportCode, ParticipantData[]>> = {
   ],
   wnba: [person("me-wnba"), person("coop-wnba"), person("fa-wnba", "Free WNBA")],
   nfl: [person("me-nfl"), person("coop-nfl"), person("fa-nfl", "Free NFL")],
+  wta: [person("me-wta"), person("fa-wta", "Free WTA")],
 };
 
 type World = {
@@ -67,6 +70,9 @@ type World = {
   myTeam?: TeamRef | null;
   open?: TradeListing[];
   refresh?: Result<null, AppError>;
+  /** The stored games the lock reads; the fake applies the same id and `since` filter as the repository. */
+  games?: Game[];
+  gamesRefresh?: Result<null, AppError>;
   move?: Result<{ moveId: string }, FreeAgentError>;
 };
 
@@ -74,6 +80,11 @@ function setup(world: World = {}) {
   const cached = world.cached === undefined ? league() : world.cached;
   const fresh = world.fresh === undefined ? cached : world.fresh;
   let refreshed = false;
+  let gamesRefreshed = false;
+  // Everything the move touches, in call order, to pin what happens before what.
+  const events: string[] = [];
+  const gameRefreshCalls: { sport: SportCode; ids: readonly string[] }[] = [];
+  const gameReads: { ids: readonly string[]; since: Date; afterRefresh: boolean }[] = [];
   const refreshCalls: { sport: SportCode; ids: readonly string[] }[] = [];
   const moveCalls: Record<string, unknown>[] = [];
   const openListings = vi.fn(async () => world.open ?? []);
@@ -95,6 +106,7 @@ function setup(world: World = {}) {
     },
     mutations: () => ({
       makeMove: async (input) => {
+        events.push("makeMove");
         moveCalls.push(input);
         return world.move ?? ok({ moveId: "move-1" });
       },
@@ -106,7 +118,26 @@ function setup(world: World = {}) {
       },
     },
     trades: { listOpenListings: openListings },
+    refreshGames: async (sport, ids) => {
+      events.push("refreshGames");
+      gameRefreshCalls.push({ sport, ids });
+      await Promise.resolve();
+      gamesRefreshed = true;
+      return world.gamesRefresh ?? ok(null);
+    },
+    games: {
+      listRecentForParticipants: async (ids, since) => {
+        events.push("readGames");
+        gameReads.push({ ids, since, afterRefresh: gamesRefreshed });
+        return (world.games ?? []).filter(
+          (g) =>
+            new Date(g.startsAt) >= since &&
+            [g.home.participantId, g.away.participantId].some((id) => id && ids.includes(id)),
+        );
+      },
+    },
     refreshFacts: async (sport, ids) => {
+      events.push("refreshFacts");
       refreshCalls.push({ sport, ids });
       // Completion, not the call, is what makes the facts visible: a read started while the
       // refresh is still running must not see them.
@@ -121,6 +152,9 @@ function setup(world: World = {}) {
     service: createFreeAgentsService(deps),
     deps,
     refreshCalls,
+    gameRefreshCalls,
+    gameReads,
+    events,
     moveCalls,
     openListings,
   };
@@ -176,6 +210,139 @@ describe("makeMove: checks before ESPN", () => {
     const { service, refreshCalls } = setup();
     expect(await service.makeMove(me, mlb({ addId: "fa-nfl" }))).toEqual(failure("not_found"));
     expect(refreshCalls).toEqual([]);
+  });
+});
+
+describe("makeMove: pickup lock", () => {
+  const HOUR = 3_600_000;
+  const MIN = 60_000;
+  const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
+  /** A Zebras game, with the dropped team's pick on the other side unless overridden. */
+  const zebrasGame = (overrides: Partial<Game> = {}) =>
+    game({
+      sport: "mlb",
+      home: side("fa-zebras"),
+      away: side("someone-else"),
+      startsAt: ago(2 * HOUR),
+      ...overrides,
+    });
+
+  it("refuses a free agent whose game is in progress, before ESPN is asked for facts", async () => {
+    const { service, refreshCalls, gameRefreshCalls, moveCalls } = setup({
+      games: [zebrasGame({ status: "in_progress" })],
+    });
+    expect(await service.makeMove(me, mlb())).toEqual({
+      ok: false,
+      error: {
+        code: "game_in_progress",
+        message: "Zebras is playing right now. Pickups reopen an hour after the game ends.",
+      },
+    });
+    expect(gameRefreshCalls).toEqual([{ sport: "mlb", ids: ["fa-zebras"] }]);
+    expect(refreshCalls).toEqual([]);
+    expect(moveCalls).toEqual([]);
+  });
+
+  it("refuses a team that just finished, and lets it through once the hour is up", async () => {
+    const final = (changedAgo: number) =>
+      zebrasGame({ status: "final", startsAt: ago(5 * HOUR), lastChangedAt: ago(changedAgo) });
+
+    const settling = setup({ games: [final(10 * MIN)] });
+    expect(await settling.service.makeMove(me, mlb())).toEqual({
+      ok: false,
+      error: {
+        code: "game_in_progress",
+        message:
+          "Zebras just finished a game. Pickups reopen an hour after the final, once the result is scored.",
+      },
+    });
+    expect(settling.moveCalls).toEqual([]);
+
+    const settled = setup({ games: [final(61 * MIN)] });
+    expect(await settled.service.makeMove(me, mlb())).toMatchObject({ ok: true });
+    expect(settled.moveCalls).toHaveLength(1);
+  });
+
+  it("does not lock a team whose game has not started or never will", async () => {
+    for (const status of ["scheduled", "postponed", "canceled"] as const) {
+      const { service, moveCalls } = setup({
+        games: [zebrasGame({ status, startsAt: new Date(NOW.getTime() + 3 * HOUR).toISOString() })],
+      });
+      expect(await service.makeMove(me, mlb())).toMatchObject({ ok: true });
+      expect(moveCalls).toHaveLength(1);
+    }
+  });
+
+  it("returns facts_unavailable when the games cannot be refreshed, and reads and writes nothing", async () => {
+    const { service, deps, gameReads, refreshCalls, moveCalls } = setup({
+      gamesRefresh: err("games_unavailable", "ESPN responded 503 from https://site.api.espn.com/x"),
+      games: [],
+    });
+    expect(await service.makeMove(me, mlb())).toEqual(failure("facts_unavailable"));
+    expect(gameReads).toEqual([]);
+    expect(refreshCalls).toEqual([]);
+    expect(moveCalls).toEqual([]);
+    expect(deps.logger.warn).toHaveBeenCalledWith(
+      "free-agent games refresh failed",
+      expect.objectContaining({ sport: "mlb", code: "games_unavailable" }),
+    );
+  });
+
+  it("checks only the added team: dropping a team that is mid-game is allowed", async () => {
+    const { service, moveCalls } = setup({
+      games: [
+        game({
+          sport: "mlb",
+          status: "in_progress",
+          startsAt: ago(1 * HOUR),
+          home: side("me-mlb"),
+          away: side("someone-else"),
+        }),
+      ],
+    });
+    expect(await service.makeMove(me, mlb())).toMatchObject({ ok: true });
+    expect(moveCalls).toHaveLength(1);
+  });
+
+  it("ignores another team's game that is on", async () => {
+    const { service } = setup({
+      games: [zebrasGame({ status: "in_progress", home: side("fa-aardvarks") })],
+    });
+    expect(await service.makeMove(me, mlb())).toMatchObject({ ok: true });
+  });
+
+  it("reads the last 24 hours of the added participant's games only", async () => {
+    const { service, gameReads } = setup();
+    await service.makeMove(me, mlb());
+    expect(gameReads).toEqual([
+      { ids: ["fa-zebras"], since: new Date(NOW.getTime() - 24 * HOUR), afterRefresh: true },
+    ]);
+  });
+
+  it("never touches games for an athlete sport", async () => {
+    const { service, gameRefreshCalls, gameReads, moveCalls } = setup();
+    const result = await service.makeMove(me, { sport: "wta", dropId: "me-wta", addId: "fa-wta" });
+    expect(result).toMatchObject({ ok: true });
+    expect(gameRefreshCalls).toEqual([]);
+    expect(gameReads).toEqual([]);
+    expect(moveCalls).toHaveLength(1);
+  });
+
+  it("refreshes the games, then reads them, then refreshes facts, then writes", async () => {
+    const { service, events, gameReads } = setup();
+    await service.makeMove(me, mlb());
+    expect(events).toEqual(["refreshGames", "readGames", "refreshFacts", "makeMove"]);
+    // The read is not allowed to start until the refresh has resolved.
+    expect(gameReads.every((read) => read.afterRefresh)).toBe(true);
+  });
+
+  it("spends nothing on a request the cached pre-check already refuses", async () => {
+    const { service, gameRefreshCalls, gameReads } = setup();
+    expect(await service.makeMove(me, mlb({ addId: "papie-mlb" }))).toEqual(
+      failure("not_free_agent"),
+    );
+    expect(gameRefreshCalls).toEqual([]);
+    expect(gameReads).toEqual([]);
   });
 });
 
