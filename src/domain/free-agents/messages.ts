@@ -38,6 +38,10 @@ export const pickupLockedMessage = (name: string, lock: NonNullable<PickupLock>)
     ? `The ${name} game is on right now. Pickups reopen an hour after it ends.`
     : `The ${name} game just ended. Pickups reopen an hour after the final, once the result is scored.`;
 
+/** The short chip text for a locked row; `pickupLockedMessage` is the full sentence behind it. */
+export const pickupLockLabel = (lock: NonNullable<PickupLock>): string =>
+  lock.state === "playing" ? "Playing" : "Just played";
+
 /** Carried by `invalid_sport` when there is no season at all, as trades words it. */
 export const NO_ACTIVE_SEASON_MESSAGE = "There isn't an active season right now.";
 

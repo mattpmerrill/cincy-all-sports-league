@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FREE_AGENT_MESSAGES, moveWarning, pickupLockedMessage } from "./messages";
+import { FREE_AGENT_MESSAGES, moveWarning, pickupLockLabel, pickupLockedMessage } from "./messages";
 
 describe("moveWarning", () => {
   const none = { listings: 0, offersReceived: 0, offersMade: 0 };
@@ -50,5 +50,12 @@ describe("pickupLockedMessage", () => {
     expect(FREE_AGENT_MESSAGES.game_in_progress).toBe(
       "That team is playing or just finished a game. Pickups reopen an hour after the game ends.",
     );
+  });
+});
+
+describe("pickupLockLabel", () => {
+  it("is the short word a row shows in place of the Add button", () => {
+    expect(pickupLockLabel({ state: "playing" })).toBe("Playing");
+    expect(pickupLockLabel({ state: "settling" })).toBe("Just played");
   });
 });

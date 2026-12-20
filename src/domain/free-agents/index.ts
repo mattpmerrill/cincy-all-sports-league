@@ -3,6 +3,7 @@ export {
   FREE_AGENT_MESSAGES,
   NO_ACTIVE_SEASON_MESSAGE,
   moveWarning,
+  pickupLockLabel,
   pickupLockedMessage,
   sportLockedMessage,
 } from "./messages";
