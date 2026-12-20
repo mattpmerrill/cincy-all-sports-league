@@ -235,7 +235,7 @@ describe("makeMove: pickup lock", () => {
       ok: false,
       error: {
         code: "game_in_progress",
-        message: "Zebras is playing right now. Pickups reopen an hour after the game ends.",
+        message: "The Zebras game is on right now. Pickups reopen an hour after it ends.",
       },
     });
     expect(gameRefreshCalls).toEqual([{ sport: "mlb", ids: ["fa-zebras"] }]);
@@ -253,7 +253,7 @@ describe("makeMove: pickup lock", () => {
       error: {
         code: "game_in_progress",
         message:
-          "Zebras just finished a game. Pickups reopen an hour after the final, once the result is scored.",
+          "The Zebras game just ended. Pickups reopen an hour after the final, once the result is scored.",
       },
     });
     expect(settling.moveCalls).toEqual([]);

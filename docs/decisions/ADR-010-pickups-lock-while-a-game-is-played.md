@@ -81,7 +81,7 @@ rule. A refused move costs no scores refresh. Where the games come from depends 
 - A game first stored already final, that started less than 12 hours ago, locks for up to an hour
   from the moment we first saw it. We cannot know when it ended, and a lock that fails open is no
   lock, so the direction is conservative: a college team whose game ended 6 hours ago and had no
-  row yet can be refused for an hour with "just finished" when it is in fact open.
+  row yet can be refused for an hour with "just ended" when it is in fact open.
 - A member sees the refusal only when they confirm a move. The board does not yet show which free
   agents are locked.
 - The league's rule changes in one place: the three constants in `game-lock.ts`, plus the Rules page

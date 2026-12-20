@@ -30,13 +30,13 @@ describe("moveWarning", () => {
 describe("pickupLockedMessage", () => {
   it("says the team is playing and when pickups reopen", () => {
     expect(pickupLockedMessage("Iowa Hawkeyes", { state: "playing" })).toBe(
-      "Iowa Hawkeyes is playing right now. Pickups reopen an hour after the game ends.",
+      "The Iowa Hawkeyes game is on right now. Pickups reopen an hour after it ends.",
     );
   });
 
   it("says the team just finished and that the result has to be scored first", () => {
     expect(pickupLockedMessage("Iowa Hawkeyes", { state: "settling" })).toBe(
-      "Iowa Hawkeyes just finished a game. Pickups reopen an hour after the final, once the result is scored.",
+      "The Iowa Hawkeyes game just ended. Pickups reopen an hour after the final, once the result is scored.",
     );
   });
 

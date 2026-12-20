@@ -35,8 +35,8 @@ export const sportLockedMessage = (sport: SportCode): string =>
  */
 export const pickupLockedMessage = (name: string, lock: NonNullable<PickupLock>): string =>
   lock.state === "playing"
-    ? `${name} is playing right now. Pickups reopen an hour after the game ends.`
-    : `${name} just finished a game. Pickups reopen an hour after the final, once the result is scored.`;
+    ? `The ${name} game is on right now. Pickups reopen an hour after it ends.`
+    : `The ${name} game just ended. Pickups reopen an hour after the final, once the result is scored.`;
 
 /** Carried by `invalid_sport` when there is no season at all, as trades words it. */
 export const NO_ACTIVE_SEASON_MESSAGE = "There isn't an active season right now.";
