@@ -85,6 +85,27 @@ describe("pickupLock: a game that just ended", () => {
     expect(lock([final(60 * MIN)])).toBeNull();
   });
 
+  it("is not settling when the row was first stored long after the game: a late insert is not a late finish", () => {
+    // A college game nobody holds has no row until the pickup attempt inserts it already final,
+    // with updated_at = now. It started 20 h ago, so it cannot have ended within the hour.
+    expect(
+      lock([iowaGame({ status: "final", startsAt: at(20 * HOUR), lastChangedAt: at(1 * MIN) })]),
+    ).toBeNull();
+  });
+
+  it("still locks a final row first seen within the game window, since we cannot know when it ended", () => {
+    expect(
+      lock([iowaGame({ status: "final", startsAt: at(3 * HOUR), lastChangedAt: at(1 * MIN) })]),
+    ).toEqual({ state: "settling" });
+  });
+
+  it("stops locking a fresh final row exactly 12 hours after the start", () => {
+    const final = (startedAgo: number) =>
+      iowaGame({ status: "final", startsAt: at(startedAgo), lastChangedAt: at(1 * MIN) });
+    expect(lock([final(12 * HOUR - 1)])).toEqual({ state: "settling" });
+    expect(lock([final(12 * HOUR)])).toBeNull();
+  });
+
   it("is open once a final game is older than the hour", () => {
     expect(
       lock([iowaGame({ status: "final", startsAt: at(9 * HOUR), lastChangedAt: at(5 * HOUR) })]),

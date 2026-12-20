@@ -39,6 +39,12 @@ function stateOf(game: LockableGame, now: Date): "playing" | "settling" | null {
     return !game.timeTbd && sinceStart >= 0 && withinGameWindow ? "playing" : null;
   }
   if (game.status === "final") {
+    // A row INSERTED already final carries its insert time as `lastChangedAt` (a college game
+    // nobody holds is first stored by the pickup attempt itself). A game that started over
+    // MAX_GAME_HOURS ago cannot have ended within the settle hour, so it is not locked. Inside
+    // the window we cannot tell a fresh finish from a fresh insert, and a lock that fails open
+    // is no lock, so such a row locks for up to an hour from first sight.
+    if (!withinGameWindow) return null;
     const sinceChange = now.getTime() - new Date(game.lastChangedAt).getTime();
     return sinceChange < SETTLE_MINUTES * MINUTE_MS ? "settling" : null;
   }

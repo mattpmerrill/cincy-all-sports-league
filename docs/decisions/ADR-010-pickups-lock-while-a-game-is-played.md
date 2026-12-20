@@ -21,13 +21,13 @@ up, like ESPN", and ESPN locks a player at game time. This closes that gap.
 function, `pickupLock(games, participantId, now)` in `domain/free-agents/game-lock.ts`, decides from
 the participant's recent stored games. It returns `playing`, `settling` or nothing.
 
-| Game state                                                               | Result     | Why                                                                                                       |
-| ------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------- |
-| `in_progress`, started less than 12 h ago                                | `playing`  | The game is on.                                                                                           |
-| `scheduled`, not `timeTbd`, start has passed, started less than 12 h ago | `playing`  | Kickoff has passed but our stored row lags the scoreboard by up to 30 minutes.                            |
-| `final`, last changed less than 60 minutes ago                           | `settling` | ESPN's standings and next-round feeds can trail the final whistle; the baseline must include this result. |
-| `final` (older), `postponed`, `canceled`, `scheduled` in the future      | not locked |                                                                                                           |
-| `scheduled` with `timeTbd`                                               | not locked | The stored time is a placeholder; the status flips to `in_progress` when the game really starts.          |
+| Game state                                                                                                          | Result     | Why                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `in_progress`, started less than 12 h ago                                                                           | `playing`  | The game is on.                                                                                                                                                                                                            |
+| `scheduled`, not `timeTbd`, start has passed, started less than 12 h ago                                            | `playing`  | Kickoff has passed but our stored row lags the scoreboard by up to 30 minutes.                                                                                                                                             |
+| `final`, last changed less than 60 minutes ago and started less than 12 h ago                                       | `settling` | ESPN's standings and next-round feeds can trail the final whistle; the baseline must include this result. A row first stored already final locks for up to an hour from first sight, because we cannot know when it ended. |
+| `final` (changed over 60 minutes ago, or started over 12 h ago), `postponed`, `canceled`, `scheduled` in the future | not locked |                                                                                                                                                                                                                            |
+| `scheduled` with `timeTbd`                                                                                          | not locked | The stored time is a placeholder; the status flips to `in_progress` when the game really starts.                                                                                                                           |
 
 `playing` wins over `settling` when both apply (a doubleheader). A game the participant is not a
 side of is ignored. The constants `MAX_GAME_HOURS = 12`, `SETTLE_MINUTES = 60` and
@@ -35,7 +35,9 @@ side of is ignored. The constants `MAX_GAME_HOURS = 12`, `SETTLE_MINUTES = 60` a
 sometimes deletes an event and its row is never updated ([ADR-006](ADR-006-weekly-games-feed.md));
 without it a dead row would lock a team forever. "Last changed" is the stored row's `updated_at`,
 which the refresh only moves when a row changes, so for a final game it is in practice when the game
-was recorded final or last corrected.
+was recorded final or last corrected. A row inserted already final carries its insert time, so a
+final game is only `settling` while it also started less than 12 hours ago: an old game first stored
+by a pickup attempt must not lock a team for an hour with a message that is false.
 
 **Enforced in the service, not in SQL.** Like `sport_locked`, this is a rule the database cannot
 know: it depends on game state that `make_free_agent_move` never reads. The function is reachable
@@ -76,6 +78,10 @@ rule. A refused move costs no scores refresh. Where the games come from depends 
     stored, so such a team looks open.
   - A game whose row is still marked live or scheduled more than 12 hours after its start is
     treated as dead and does not lock.
+- A game first stored already final, that started less than 12 hours ago, locks for up to an hour
+  from the moment we first saw it. We cannot know when it ended, and a lock that fails open is no
+  lock, so the direction is conservative: a college team whose game ended 6 hours ago and had no
+  row yet can be refused for an hour with "just finished" when it is in fact open.
 - A member sees the refusal only when they confirm a move. The board does not yet show which free
   agents are locked.
 - The league's rule changes in one place: the three constants in `game-lock.ts`, plus the Rules page
