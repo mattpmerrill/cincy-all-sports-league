@@ -1,6 +1,8 @@
 import { formatPoints } from "@/domain/league";
+import { pickupLockLabel, pickupLockedMessage } from "@/domain/free-agents";
 import type { MoveSideEffects } from "@/domain/free-agents";
 import type { ParticipantKind, SportCode } from "@/domain/sports/sports";
+import { Badge } from "@/ui/badge";
 import { ParticipantImage } from "@/ui/participant-image";
 import { RecordText } from "@/ui/record-line";
 import type { FreeAgentRow, MyPickView } from "../free-agents.service";
@@ -42,7 +44,19 @@ export function FreeAgentListItem({
         </span>
         <span className="block text-xs text-text-muted">pts</span>
       </span>
-      {move ? (
+      {row.lock ? (
+        // Shown to everyone: it is a fact about the game, not about the viewer. The short label is
+        // for eyes, the sentence for assistive tech (a `title` tooltip would reach neither touch
+        // nor screen readers). The slot takes the Add button's box (h-11, min-w-16 in MoveDialog)
+        // when the other rows have one, so row heights and the points column stay in line; a
+        // visitor's rows have no button, so there it only keeps the width.
+        <span className={`flex min-w-16 shrink-0 items-center justify-end ${move ? "h-11" : ""}`}>
+          <Badge variant="secondary">
+            <span aria-hidden="true">{pickupLockLabel(row.lock)}</span>
+            <span className="sr-only">{pickupLockedMessage(row.name, row.lock)}</span>
+          </Badge>
+        </span>
+      ) : move ? (
         <MoveDialog
           sport={move.sport}
           dropped={move.dropped}

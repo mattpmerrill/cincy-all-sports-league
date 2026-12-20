@@ -1,7 +1,7 @@
 import type { GameWrite, UpsertGamesSummary } from "@/data/games.repository";
 import type { SportTarget } from "@/data/sport-targets.repository";
 import { addDays, easternDateOf, easternWeekStart, stepWeek } from "@/domain/calendar";
-import { GAME_SPORTS } from "@/domain/schedule";
+import { GAME_SPORTS, isGameSport } from "@/domain/schedule";
 import type { SportCode } from "@/domain/sports/sports";
 import {
   isPerTeamRecordsSport,
@@ -13,7 +13,7 @@ import {
 } from "@/integrations/espn";
 import type { Logger } from "@/lib/logger";
 import { mapPool } from "@/lib/map-pool";
-import type { Result } from "@/lib/result";
+import { err, ok, type AppError, type Result } from "@/lib/result";
 import type { GamesRange } from "./schemas";
 
 /** The ESPN call, injected so tests need no network: `fetchScheduledGames` in production. */
@@ -211,6 +211,55 @@ export function createGamesSyncService(deps: GamesSyncDeps) {
         failedRequests: sports.reduce((sum, s) => sum + s.failedRequests, 0),
       });
       return { correlationId, range: input.range, window, sports, changed };
+    },
+
+    /**
+     * Brings the stored games of these participants up to date for a person who is waiting (the
+     * pickup lock, ADR-010). Pro games are already stored league-wide, so only college sports
+     * ask ESPN, and only about the named teams, even ones nobody holds. Unlike the scheduled
+     * refresh, any failed request is an error: a missing postseason call could hide a live bowl
+     * game, and a lock that fails open is no lock. Nothing is written on an error.
+     */
+    async refreshTeams(input: {
+      sport: SportCode;
+      participantIds: readonly string[];
+      now: Date;
+    }): Promise<Result<null, AppError>> {
+      const { sport } = input;
+      if (!isGameSport(sport) || !isPerTeamRecordsSport(sport)) return ok(null);
+
+      const [target] = await deps.targets.listSportTargets([sport]);
+      if (!target) return ok(null);
+      const wanted = new Set(input.participantIds);
+      const espnTeamIds = [...target.participants, ...target.freeAgents].flatMap((p) =>
+        wanted.has(p.id) && p.externalId ? [p.externalId] : [],
+      );
+      if (espnTeamIds.length === 0) return ok(null);
+
+      const log = deps.logger.child({ correlationId: deps.newCorrelationId(), sport });
+      const feed = await deps.fetchGames(sport, {
+        window: gamesWindow("live", input.now),
+        espnSeason: target.espnSeason,
+        espnTeamIds,
+      });
+      if (!feed.ok) {
+        log.warn("team games feed failed", { code: feed.error.code });
+        return err("games_unavailable", `ESPN games feed failed (${feed.error.code})`);
+      }
+      if (feed.value.failedRequests > 0) {
+        log.warn("team games partly failed", {
+          failedRequests: feed.value.failedRequests,
+          requests: feed.value.requests,
+        });
+        return err("games_unavailable", "ESPN games feed partly failed");
+      }
+
+      const summary = await deps.games.upsertGames(
+        { seasonId: target.seasonId, sportId: target.sportId },
+        feed.value.games.map(toWrite),
+      );
+      if (summary.inserted + summary.updated > 0) deps.invalidate();
+      return ok(null);
     },
   };
 }

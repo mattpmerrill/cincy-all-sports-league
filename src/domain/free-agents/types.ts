@@ -8,7 +8,9 @@ import type { TradeTeamRef } from "@/domain/trades";
  * one rule SQL cannot check, because it depends on season status the domain derives (ADR-004).
  * `busy` is the repository's answer to a deadlock or serialization failure, and `facts_unavailable`
  * is the service's answer when ESPN could not refresh the scores a move is priced on: in both
- * cases nothing was written and retrying is safe.
+ * cases nothing was written and retrying is safe. `game_in_progress` is service-only like
+ * `sport_locked`, because SQL cannot see game state: the added participant is playing or just
+ * finished (ADR-010).
  */
 export const FREE_AGENT_ERROR_CODES = [
   "not_owner",
@@ -19,6 +21,7 @@ export const FREE_AGENT_ERROR_CODES = [
   "not_free_agent",
   "missing_scores",
   "sport_locked",
+  "game_in_progress",
   "busy",
   "facts_unavailable",
 ] as const;

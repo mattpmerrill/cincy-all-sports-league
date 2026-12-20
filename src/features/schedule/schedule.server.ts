@@ -3,7 +3,7 @@ import { loadCachedGames } from "@/data/games.cached";
 import { createGamesRepository } from "@/data/games.repository";
 import { loadCachedLeagueData } from "@/data/league.cached";
 import { createSportTargetsRepository } from "@/data/sport-targets.repository";
-import { fetchScheduledGames } from "@/integrations/espn";
+import { fetchScheduledGames, type EspnClientOptions } from "@/integrations/espn";
 import { revalidateGames } from "@/lib/games-cache";
 import { logger, newCorrelationId } from "@/lib/logger";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -30,14 +30,14 @@ export async function getTeamWeekOrNull(slug: string): Promise<TeamWeek | null> 
 /**
  * The games refresh on the secret-key client, which bypasses RLS by design (the games table has no
  * write policy for anyone else). The caller must have authorized the request first: the cron
- * route checks CRON_SECRET.
+ * route checks CRON_SECRET. A person waiting on a pickup passes shorter ESPN limits.
  */
-export function getGamesSyncService() {
+export function getGamesSyncService({ espn }: { espn?: EspnClientOptions } = {}) {
   const db = createSupabaseAdminClient();
   return createGamesSyncService({
     targets: createSportTargetsRepository(db),
     games: createGamesRepository(db),
-    fetchGames: fetchScheduledGames,
+    fetchGames: (sport, request) => fetchScheduledGames(sport, request, espn),
     invalidate: revalidateGames,
     logger: logger.child({ scope: "games" }),
     newCorrelationId,

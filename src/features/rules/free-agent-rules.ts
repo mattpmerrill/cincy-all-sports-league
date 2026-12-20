@@ -11,6 +11,10 @@ export const FREE_AGENT_NOTES: RuleNote[] = [
     body: "A free agent is anyone no other team holds, so if two teams go for the same one, the first to confirm gets them. The WNBA is the exception: teams can share a pick there.",
   },
   {
+    title: "No pickups during a game",
+    body: "You can't pick up a team from the start of its game until an hour after it ends. Dropping a team is always allowed, even in the middle of its game.",
+  },
+  {
     title: "Earned points stay put",
     body: "Points a player already earned for you stay with your team. The new player only counts for what they score after you add them.",
   },

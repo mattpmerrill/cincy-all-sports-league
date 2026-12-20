@@ -83,8 +83,10 @@ at 09:15 UTC, one request per sport so each gets its own 60 second budget.
   facts fetched just before it.
 - An ESPN outage blocks moves in in-season sports.
 - There is no cap or cooldown on moves, so a team can stream: add a team before its game, bank the
-  win, and drop it for a team playing later. This was accepted as a product decision. A
-  cooldown would be one domain constant and one SQL check against `free_agent_moves`.
+  win, and drop it for a team playing later. This was accepted as a product decision. Adding a team
+  before its game is still allowed. Adding one while its game is on, or within an hour after it
+  ends, is refused: see [ADR-010](ADR-010-pickups-lock-while-a-game-is-played.md). A cooldown would
+  be one domain constant and one SQL check against `free_agent_moves`.
 - Deleting a team deletes its moves and banked rows. A move deleted on its own (an admin cleanup)
   leaves its banked row in place, still marked `free_agent`, with the move reference set to null.
 - Adding a move-like action means adding a function and its error tokens, not a new policy.

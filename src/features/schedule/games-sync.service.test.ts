@@ -351,3 +351,128 @@ describe("refreshGames: concurrency", () => {
     expect(peak).toBe(3);
   });
 });
+
+describe("refreshTeams", () => {
+  const freeAgent = (id: string, externalId: string | null) => ({
+    id,
+    name: `FA ${id}`,
+    shortName: id,
+    externalId,
+  });
+  // Iowa is nobody's pick: only the free-agent list knows it. Indiana is held.
+  const college = target("ncaaf", {
+    espnSeason: 2026,
+    participants: [{ id: "indiana", name: "Indiana", shortName: "IND", externalId: "84" }],
+    freeAgents: [freeAgent("iowa", "2294"), freeAgent("amateur", null)],
+  });
+  const ask = (
+    service: ReturnType<typeof setup>["service"],
+    sport: SportCode,
+    participantIds: string[],
+  ) => service.refreshTeams({ sport, participantIds, now: lateSunday });
+
+  it.each(["nfl", "nba", "mlb"] as const)(
+    "makes no ESPN call for %s, whose games are already stored league-wide",
+    async (sport) => {
+      const { service, requests, upserts } = setup({ targets: [target(sport)] });
+      expect(await ask(service, sport, ["p0"])).toEqual(ok(null));
+      expect(requests).toHaveLength(0);
+      expect(upserts).toHaveLength(0);
+    },
+  );
+
+  it.each(["wta", "pga"] as const)(
+    "makes no ESPN call for %s, which has no games",
+    async (sport) => {
+      const { service, requests } = setup({ targets: [target(sport)] });
+      expect(await ask(service, sport, ["p0"])).toEqual(ok(null));
+      expect(requests).toHaveLength(0);
+    },
+  );
+
+  it("asks ESPN for exactly the named team, even one nobody holds, over yesterday and today", async () => {
+    const { service, requests, upserts } = setup({ targets: [college] });
+    expect(await ask(service, "ncaaf", ["iowa"])).toEqual(ok(null));
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      sport: "ncaaf",
+      request: {
+        espnTeamIds: ["2294"],
+        espnSeason: 2026,
+        window: { from: "2026-10-03", to: "2026-10-04" },
+      },
+    });
+    expect(upserts).toHaveLength(1);
+    expect(upserts[0]?.sportId).toBe("ncaaf-id");
+  });
+
+  it("finds a held team too, and asks only for the participants named", async () => {
+    const { service, requests } = setup({ targets: [college] });
+    await ask(service, "ncaaf", ["indiana", "iowa"]);
+    expect(requests[0]?.request.espnTeamIds).toEqual(["84", "2294"]);
+
+    await ask(service, "ncaaf", ["indiana"]);
+    expect(requests[1]?.request.espnTeamIds).toEqual(["84"]);
+  });
+
+  it("has nothing to ask when the participant has no ESPN id, is unknown, or the sport has no target", async () => {
+    const { service, requests } = setup({ targets: [college] });
+    expect(await ask(service, "ncaaf", ["amateur"])).toEqual(ok(null));
+    expect(await ask(service, "ncaaf", ["not-a-participant"])).toEqual(ok(null));
+    expect(await ask(service, "ncaaf", [])).toEqual(ok(null));
+    expect(requests).toHaveLength(0);
+
+    const none = setup({ targets: [] });
+    expect(await ask(none.service, "ncaaf", ["iowa"])).toEqual(ok(null));
+    expect(none.requests).toHaveLength(0);
+  });
+
+  it("is an error when ESPN cannot be reached, and writes nothing", async () => {
+    const { service, upserts, invalidate } = setup({
+      targets: [college],
+      fetchGames: async () => err("espn_http", "ESPN responded 503"),
+    });
+    const result = await ask(service, "ncaaf", ["iowa"]);
+    expect(result).toMatchObject({ ok: false, error: { code: "games_unavailable" } });
+    expect(upserts).toHaveLength(0);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it("is an error when any one call failed, because a missing postseason call could hide a live bowl game", async () => {
+    const { service, upserts, lines } = setup({
+      targets: [college],
+      fetchGames: async () =>
+        ok({ games: [scheduled("a")], requests: 2, failedRequests: 1, skipped: 0 }),
+    });
+    const result = await ask(service, "ncaaf", ["iowa"]);
+    expect(result).toMatchObject({ ok: false, error: { code: "games_unavailable" } });
+    expect(upserts).toHaveLength(0);
+    expect(lines.find((l) => l.msg === "team games partly failed")?.fields).toMatchObject({
+      sport: "ncaaf",
+      failedRequests: 1,
+      requests: 2,
+    });
+  });
+
+  it("leaves the games cache alone when nothing was written", async () => {
+    const { service, invalidate } = setup({
+      targets: [college],
+      upsert: async () => ({ inserted: 0, updated: 0, unchanged: 2, unmappedSides: 0 }),
+    });
+    expect(await ask(service, "ncaaf", ["iowa"])).toEqual(ok(null));
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["inserted", { inserted: 1, updated: 0 }],
+    ["updated", { inserted: 0, updated: 1 }],
+  ])("drops the games cache when a game was %s", async (_label, written) => {
+    const { service, invalidate } = setup({
+      targets: [college],
+      upsert: async () => ({ ...written, unchanged: 0, unmappedSides: 0 }),
+    });
+    expect(await ask(service, "ncaaf", ["iowa"])).toEqual(ok(null));
+    expect(invalidate).toHaveBeenCalledTimes(1);
+  });
+});
