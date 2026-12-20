@@ -64,6 +64,13 @@ export type Game = {
   /** The event's headline: "World Series - Game 1". */
   note: string | null;
   neutralSite: boolean;
+  /**
+   * ISO instant the stored row last changed: its `updated_at`, set by a BEFORE UPDATE trigger. The
+   * refresh writes only changed rows, so for a final game it is in practice when the game was
+   * recorded final or last corrected. The pickup lock uses it to hold a team for an hour after
+   * its game ends.
+   */
+  lastChangedAt: string;
   home: GameSide;
   away: GameSide;
 };

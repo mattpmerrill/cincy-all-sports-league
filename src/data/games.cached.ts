@@ -21,6 +21,6 @@ export const loadCachedGames = unstable_cache(
       new Date(toIso),
     ),
   // Bump the version if the cached shape (`Game`) changes.
-  ["games-between", "v1"],
+  ["games-between", "v2"],
   { tags: [GAMES_CACHE_TAG], revalidate: 300 },
 );

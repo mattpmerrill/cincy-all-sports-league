@@ -133,6 +133,7 @@ export function toGame(row: GameReadRow, sport: SportCode): Game {
     statusDetail: row.status_detail,
     note: row.note,
     neutralSite: row.neutral_site,
+    lastChangedAt: new Date(row.updated_at).toISOString(),
     home: {
       externalId: row.home_external_id,
       participantId: row.home_participant_id,

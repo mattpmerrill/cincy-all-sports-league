@@ -105,6 +105,7 @@ const stored = (overrides: Row = {}): Row => ({
   away_short_name: "4",
   away_score: null,
   away_winner: null,
+  updated_at: "2026-10-04T21:15:30.123456+00:00",
   ...overrides,
 });
 
@@ -246,7 +247,7 @@ describe("toGame", () => {
     away: null,
   } as unknown as GameReadRow;
 
-  it("maps a stored row to the domain game, normalising the instant and reading logos from the embed", () => {
+  it("maps a stored row to the domain game, normalising the instants and reading logos from the embed", () => {
     expect(toGame(row, "nfl")).toEqual({
       id: "g1",
       sport: "nfl",
@@ -257,6 +258,7 @@ describe("toGame", () => {
       statusDetail: null,
       note: null,
       neutralSite: false,
+      lastChangedAt: "2026-10-04T21:15:30.123Z",
       home: {
         externalId: "23",
         participantId: "p-pit",
