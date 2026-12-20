@@ -159,11 +159,15 @@ use credited scores (live minus baseline plus banked), so a trade never moves th
 
 A move drops a team's pick in a sport and adds a free agent in one step, with no approval. Every
 move write is a `service_role`-only SQL function, and the domain owns the rules. See
-[ADR-004](decisions/ADR-004-free-agent-moves.md).
+[ADR-004](decisions/ADR-004-free-agent-moves.md) and, for the lock while a game is played,
+[ADR-010](decisions/ADR-010-pickups-lock-while-a-game-is-played.md).
 
 ```
 form -> Server Action (re-checks session) -> free-agents service
   pre-check on the cached model (domain validateMove): junk requests cost no ESPN call
+  -> pickup lock, team sports only (ADR-010): refresh the added team's games (a college team costs
+     two ESPN calls under a 10 s deadline; pro games are already stored), read its games from the
+     last 24 h, refuse with game_in_progress from kickoff until an hour after the final
   -> ESPN refresh of the two participants only (20 s deadline; no answer, no move)
   -> fresh, uncached data, validated again
   -> live scores of both participants from createParticipantScorer
