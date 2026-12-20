@@ -18,16 +18,21 @@ type Row = Record<string, unknown>;
 function fakeDb(tables: Record<string, Row[]>) {
   const upserts: { table: string; rows: Row[]; options: unknown }[] = [];
   const lookups: { table: string; column: string; size: number }[] = [];
+  const tablesRead: string[] = [];
 
   const from = (table: string) => {
+    tablesRead.push(table);
     const filters: ((row: Row) => boolean)[] = [];
     const query = {
       select: () => query,
-      // Ordering, paging and the time bounds are query-builder details with nothing to assert here.
+      // Ordering, paging and the upper time bound are query-builder details with nothing to assert.
       order: () => query,
       range: () => query,
-      gte: () => query,
       lt: () => query,
+      gte: (column: string, value: string) => {
+        filters.push((row) => new Date(String(row[column])) >= new Date(value));
+        return query;
+      },
       eq: (column: string, value: unknown) => {
         filters.push((row) => row[column] === value);
         return query;
@@ -49,7 +54,7 @@ function fakeDb(tables: Record<string, Row[]>) {
     };
     return query;
   };
-  return { db: { from } as unknown as DbClient, upserts, lookups };
+  return { db: { from } as unknown as DbClient, upserts, lookups, tablesRead };
 }
 
 const side = (id: string, score: number | null = null) => ({
@@ -302,5 +307,68 @@ describe("listBetween", () => {
 describe("the game_status enum", () => {
   it("lists exactly the domain's GAME_STATUSES, in the same order", () => {
     expect([...Constants.public.Enums.game_status]).toEqual([...GAME_STATUSES]);
+  });
+});
+
+describe("listRecentForParticipants", () => {
+  const readRow = (overrides: Row = {}): Row => ({ ...stored(overrides), home: null, away: null });
+  const sports = [{ id: "nfl-id", code: "nfl" }];
+  const since = new Date("2026-10-04T00:00:00Z");
+
+  it("returns the games either side of which is a named participant, in start order", async () => {
+    const { db } = fakeDb({
+      sports,
+      games: [
+        readRow({ id: "late", external_id: "e3", starts_at: "2026-10-04T20:00:00+00:00" }),
+        readRow({
+          id: "away-side",
+          external_id: "e2",
+          starts_at: "2026-10-04T10:00:00+00:00",
+          home_participant_id: "p-other",
+          away_participant_id: "p-cin",
+        }),
+        readRow({
+          id: "unrelated",
+          external_id: "e4",
+          home_participant_id: "p-x",
+          away_participant_id: "p-y",
+        }),
+      ],
+    });
+    const games = await createGamesRepository(db).listRecentForParticipants(["p-cin"], since);
+    expect(games.map((g) => g.id)).toEqual(["away-side", "late"]);
+  });
+
+  it("returns a game once when both of its sides are named", async () => {
+    const { db } = fakeDb({ sports, games: [readRow()] });
+    const games = await createGamesRepository(db).listRecentForParticipants(
+      ["p-pit", "p-cin"],
+      since,
+    );
+    expect(games.map((g) => g.id)).toEqual(["g1"]);
+  });
+
+  it("includes a game that starts exactly at `since` and leaves out an earlier one", async () => {
+    const { db } = fakeDb({
+      sports,
+      games: [
+        readRow({ id: "on-the-line", external_id: "e1", starts_at: since.toISOString() }),
+        readRow({ id: "before", external_id: "e2", starts_at: "2026-10-03T23:59:59+00:00" }),
+      ],
+    });
+    const games = await createGamesRepository(db).listRecentForParticipants(["p-pit"], since);
+    expect(games.map((g) => g.id)).toEqual(["on-the-line"]);
+  });
+
+  it("maps rows to domain games, last change included", async () => {
+    const { db } = fakeDb({ sports, games: [readRow()] });
+    const [game] = await createGamesRepository(db).listRecentForParticipants(["p-pit"], since);
+    expect(game).toMatchObject({ sport: "nfl", lastChangedAt: "2026-10-04T21:15:30.123Z" });
+  });
+
+  it("asks nothing for an empty list", async () => {
+    const { db, tablesRead } = fakeDb({ sports, games: [readRow()] });
+    expect(await createGamesRepository(db).listRecentForParticipants([], since)).toEqual([]);
+    expect(tablesRead).toHaveLength(0);
   });
 });

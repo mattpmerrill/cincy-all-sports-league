@@ -197,6 +197,19 @@ export function createGamesRepository(db: DbClient) {
     return found;
   }
 
+  async function sportCodes(): Promise<Map<string, SportCode>> {
+    const { data, error } = await db.from("sports").select("id, code");
+    if (error) throw error;
+    return new Map(data.map((s) => [s.id, toSportCode(s.code)]));
+  }
+
+  const toGames = (rows: readonly GameReadRow[], codeById: ReadonlyMap<string, SportCode>) =>
+    rows.map((row) => {
+      const sport = codeById.get(row.sport_id);
+      if (!sport) throw new Error(`Game ${row.id} points at an unknown sport`);
+      return toGame(row, sport);
+    });
+
   return {
     /**
      * Idempotent: games are keyed by (sport, vendor event id), each side's vendor team id is
@@ -258,7 +271,7 @@ export function createGamesRepository(db: DbClient) {
      * so a busy week is a few hundred rows; the pager keeps even a pile-up under PostgREST's cap.
      */
     async listBetween(seasonId: string, from: Date, to: Date): Promise<Game[]> {
-      const [rows, sports] = await Promise.all([
+      const [rows, codeById] = await Promise.all([
         fetchAllRows<GameReadRow>((first, last) =>
           db
             .from("games")
@@ -270,15 +283,48 @@ export function createGamesRepository(db: DbClient) {
             .order("id")
             .range(first, last),
         ),
-        db.from("sports").select("id, code"),
+        sportCodes(),
       ]);
-      if (sports.error) throw sports.error;
-      const codeById = new Map(sports.data.map((s) => [s.id, toSportCode(s.code)]));
-      return rows.map((row) => {
-        const sport = codeById.get(row.sport_id);
-        if (!sport) throw new Error(`Game ${row.id} points at an unknown sport`);
-        return toGame(row, sport);
-      });
+      return toGames(rows, codeById);
+    },
+
+    /**
+     * Games starting at or after `since` that any of these participants plays, in start order. The
+     * pickup lock reads the last day or so for one or a few participants, so it is a handful of
+     * rows. Two queries, one per side, instead of an `or()` filter built from the ids: each hits
+     * its own participant index and no id is ever spliced into filter syntax.
+     */
+    async listRecentForParticipants(
+      participantIds: readonly string[],
+      since: Date,
+    ): Promise<Game[]> {
+      if (participantIds.length === 0) return [];
+      const ids = [...participantIds];
+      const side = (column: "home_participant_id" | "away_participant_id") =>
+        fetchAllRows<GameReadRow>((first, last) =>
+          db
+            .from("games")
+            .select(GAME_SELECT)
+            .in(column, ids)
+            .gte("starts_at", since.toISOString())
+            .order("starts_at")
+            .order("id")
+            .range(first, last),
+        );
+      const [home, away, codeById] = await Promise.all([
+        side("home_participant_id"),
+        side("away_participant_id"),
+        sportCodes(),
+      ]);
+
+      // A game with both sides named comes back from both queries.
+      const unique = [...new Map([...home, ...away].map((row) => [row.id, row])).values()];
+      unique.sort(
+        (a, b) =>
+          new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime() ||
+          a.id.localeCompare(b.id),
+      );
+      return toGames(unique, codeById);
     },
   };
 }
