@@ -3,6 +3,7 @@ export {
   FREE_AGENT_MESSAGES,
   NO_ACTIVE_SEASON_MESSAGE,
   moveWarning,
+  pickupLockedMessage,
   sportLockedMessage,
 } from "./messages";
 export { LOCK_LOOKBACK_HOURS, MAX_GAME_HOURS, SETTLE_MINUTES, pickupLock } from "./game-lock";

@@ -1,11 +1,13 @@
 import { SPORTS } from "@/domain/sports/sports";
 import type { SportCode } from "@/domain/sports/sports";
+import type { PickupLock } from "./game-lock";
 import type { FreeAgentErrorCode, MoveSideEffects } from "./types";
 
 /**
  * What a person sees for each code, written once. Never the SQL token, message or detail: those
  * stay in logs. The record covers the whole union so a new code cannot ship without a message.
- * `sport_locked` is worded per sport by `sportLockedMessage`, so its entry is the generic form.
+ * `sport_locked` is worded per sport by `sportLockedMessage` and `game_in_progress` per team by
+ * `pickupLockedMessage`, so their entries are the generic form.
  */
 export const FREE_AGENT_MESSAGES: Record<FreeAgentErrorCode, string> = {
   not_owner: "You need an approved team in this league to make moves.",
@@ -16,6 +18,8 @@ export const FREE_AGENT_MESSAGES: Record<FreeAgentErrorCode, string> = {
   not_free_agent: "Another team just picked them up. Choose another free agent.",
   missing_scores: "Something went wrong working out the points. Try again.",
   sport_locked: "That sport's season is over, so moves are closed.",
+  game_in_progress:
+    "That team is playing or just finished a game. Pickups reopen an hour after the game ends.",
   busy: "Someone else was making a move at the same moment. Try again.",
   facts_unavailable:
     "We couldn't get the latest scores from ESPN, so nothing changed. Try again in a minute.",
@@ -24,6 +28,15 @@ export const FREE_AGENT_MESSAGES: Record<FreeAgentErrorCode, string> = {
 /** `sport_locked` names the sport, which the record cannot. */
 export const sportLockedMessage = (sport: SportCode): string =>
   `The ${SPORTS[sport].name} season is over, so moves are closed.`;
+
+/**
+ * Why a team cannot be picked up yet. No clock times: server-formatted times render in the wrong
+ * zone, and "an hour after" holds whichever zone the reader is in.
+ */
+export const pickupLockedMessage = (name: string, lock: NonNullable<PickupLock>): string =>
+  lock.state === "playing"
+    ? `${name} is playing right now. Pickups reopen an hour after the game ends.`
+    : `${name} just finished a game. Pickups reopen an hour after the final, once the result is scored.`;
 
 /** Carried by `invalid_sport` when there is no season at all, as trades words it. */
 export const NO_ACTIVE_SEASON_MESSAGE = "There isn't an active season right now.";
