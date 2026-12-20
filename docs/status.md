@@ -2,11 +2,48 @@
 
 Where the project stands and how to pick it up. Update this at the end of each working session.
 
-**As of 2026-12-13.** Everything under "Shipped" and "What is live" is live on
+**As of 2026-12-20.** Everything under "Shipped" and "What is live" is live on
 https://www.cincysports.xyz, `main` is clean and deployed, and production has every migration in
 `supabase/migrations/` applied (47, checked on 2026-11-29; nothing shipped since adds one). There
 are no side branches, worktrees or open pull requests. Weekly matchups have rolled every Monday
 since 2026-10-05.
+
+## Shipped 2026-12-20: no pickups during a game
+
+- **Why.** On 2026-12-19 a member picked up a college football team 3 h 44 min into a Playoff game
+  it then won by a point, and the next score sync paid that fantasy team +10. The app allowed it: a
+  move was instant and nothing looked at the game clock. The member asked the commissioner to take
+  it back.
+- **The reversal (production data, 2026-12-20 17:24 UTC).** The app has no undo
+  ([ADR-004](decisions/ADR-004-free-agent-moves.md)), so this was a guarded one-off: the pick was
+  put back on the dropped team with the baselines and `acquired_at` it had before, and the move's
+  `banked_scores` row and its `free_agent_moves` row were deleted. The fantasy team went from 93.1
+  to 83.1. Left as is: the two automatic Feed posts about the move and its +10, and the
+  2026-12-19 standings snapshot at 93.1. No other team was touched.
+- **The rule** (PR #14, [ADR-010](decisions/ADR-010-pickups-lock-while-a-game-is-played.md)): a
+  free agent cannot be picked up from the start of its game until an hour after it ends. Only the
+  added participant is checked; dropping is always allowed. The rule is one pure function
+  (`pickupLock` in `domain/free-agents/game-lock.ts`) and the free-agents service enforces it at
+  confirm on fresh data: stored games for pro sports, two extra ESPN calls for the one college
+  team. A failed games check refuses the move. No SQL changed.
+- **On the board.** A locked free agent shows a `Playing` or `Just played` chip where the Add
+  button would be, for everyone, from the cached week of games. The chip is a courtesy and the
+  check at confirm is the rule (ADR-010 lists the two cases the chip misses).
+- **Also:** `/free-agents/[sport]` has `maxDuration = 60` for the two ESPN waits, and the Rules
+  page has the note "No pickups during a game".
+- **Told the league.** The announcement "New rule: no pickups during a game" is pinned until
+  2026-12-23 18:38 UTC. No email was sent.
+- **Verified before merge:** `pnpm check` (1743 tests), `pnpm build`, pgTAP (728) and the
+  Playwright suite (20 of 20) on a local Supabase stack; the college path against live ESPN; a
+  signed-in click-through of the real action on the local stack (refused while playing, refused
+  10 minutes after the final, accepted 61 minutes after); the chip at 320, 390 and 1280 px. An
+  independent review (Grok) of the pull request found nothing to change.
+- **Verified in production after the deploy:** during the Sunday NFL window `/free-agents/nfl`
+  showed `Playing` on the six free agents with a game on, and `/free-agents/nhl` on one.
+- **Not verified:** whether the host honours the 60 s limit on the current plan, and a screen
+  reader's reading of the chip.
+- **Next:** the same lock for golf and tennis majors, before the Australian Open (it needs a live
+  tournament on ESPN to build against). Trades are not locked.
 
 ## Shipped 2026-12-13: the college football scoring drop
 
@@ -271,19 +308,19 @@ Open items, none urgent:
 
 ## What is live
 
-| Area             | What it does                                                                                                                                                                                                | Start reading                                                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Leaderboard      | Live standings from ESPN, ties, movement, per-sport bars; nudges visitors to claim a team                                                                                                                   | `src/app/page.tsx`, `features/standings`, `features/claims`                                                                    |
-| Scoring and sync | Facts in the DB, points in `domain/scoring`; pg_cron sync every 30 min                                                                                                                                      | [ADR-001](decisions/ADR-001-scoring-in-domain-db-stores-facts.md), `features/sync`                                             |
-| Feed             | Trash talk, reactions, replies, realtime, automatic League posts                                                                                                                                            | `features/feed`                                                                                                                |
-| Weekly digest    | Monday 8am ET standings email via Resend, one-click unsubscribe                                                                                                                                             | `features/digest`                                                                                                              |
-| Trades           | Trading block and direct offers, 24h open bidding, earned points stay, email alerts, badge, confetti                                                                                                        | [ADR-003](decisions/ADR-003-trades.md), `features/trades`, "Trade flow" in [architecture](architecture.md)                     |
-| Free agents      | Drop a pick and add a free agent in any sport, instantly; daily pool load from ESPN; earned points stay                                                                                                     | [ADR-004](decisions/ADR-004-free-agent-moves.md), `features/free-agents`, "Free-agent flow" in [architecture](architecture.md) |
-| Push alerts      | Web Push to a phone or computer for trade offers, replies and reactions, and your team's new points; per-topic switches on /me; test alert; in-app prompt. **Live since 2026-09-30; checked on an iPhone.** | [ADR-005](decisions/ADR-005-web-push-alerts.md), `features/push`, "Push flow" in [architecture](architecture.md)               |
-| Profile          | Name, email preferences, profile photo upload (Storage bucket `avatars`)                                                                                                                                    | `src/app/me`, `features/profile`                                                                                               |
-| Records          | Each pick's regular-season record, or an athlete's ranking, on team pages, sport pages and the free-agent list                                                                                              | `domain/records`, `features/sync/record-plan.ts`, "Records" in [architecture](architecture.md)                                 |
-| Week             | `/week`: the games every team's picks play Monday to Sunday, showdowns, team filter; a "This week" panel on team pages                                                                                      | [ADR-006](decisions/ADR-006-weekly-games-feed.md), "Games flow" in [architecture](architecture.md)                             |
-| Navigation       | Bottom tabs: Standings, Week, Feed, Trades (with a Trades or Free agents switch), Sports; slide-out menu from the right for My team, Profile, Admin, Free agents, Rules and Sign out                        | `ui/nav-links.tsx`, `features/auth/components/header-account.tsx`                                                              |
+| Area             | What it does                                                                                                                                                                                                | Start reading                                                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leaderboard      | Live standings from ESPN, ties, movement, per-sport bars; nudges visitors to claim a team                                                                                                                   | `src/app/page.tsx`, `features/standings`, `features/claims`                                                                                                                                         |
+| Scoring and sync | Facts in the DB, points in `domain/scoring`; pg_cron sync every 30 min                                                                                                                                      | [ADR-001](decisions/ADR-001-scoring-in-domain-db-stores-facts.md), `features/sync`                                                                                                                  |
+| Feed             | Trash talk, reactions, replies, realtime, automatic League posts                                                                                                                                            | `features/feed`                                                                                                                                                                                     |
+| Weekly digest    | Monday 8am ET standings email via Resend, one-click unsubscribe                                                                                                                                             | `features/digest`                                                                                                                                                                                   |
+| Trades           | Trading block and direct offers, 24h open bidding, earned points stay, email alerts, badge, confetti                                                                                                        | [ADR-003](decisions/ADR-003-trades.md), `features/trades`, "Trade flow" in [architecture](architecture.md)                                                                                          |
+| Free agents      | Drop a pick and add a free agent in any sport, instantly, except while the added team's game is played; daily pool load from ESPN; earned points stay                                                       | [ADR-004](decisions/ADR-004-free-agent-moves.md), [ADR-010](decisions/ADR-010-pickups-lock-while-a-game-is-played.md), `features/free-agents`, "Free-agent flow" in [architecture](architecture.md) |
+| Push alerts      | Web Push to a phone or computer for trade offers, replies and reactions, and your team's new points; per-topic switches on /me; test alert; in-app prompt. **Live since 2026-09-30; checked on an iPhone.** | [ADR-005](decisions/ADR-005-web-push-alerts.md), `features/push`, "Push flow" in [architecture](architecture.md)                                                                                    |
+| Profile          | Name, email preferences, profile photo upload (Storage bucket `avatars`)                                                                                                                                    | `src/app/me`, `features/profile`                                                                                                                                                                    |
+| Records          | Each pick's regular-season record, or an athlete's ranking, on team pages, sport pages and the free-agent list                                                                                              | `domain/records`, `features/sync/record-plan.ts`, "Records" in [architecture](architecture.md)                                                                                                      |
+| Week             | `/week`: the games every team's picks play Monday to Sunday, showdowns, team filter; a "This week" panel on team pages                                                                                      | [ADR-006](decisions/ADR-006-weekly-games-feed.md), "Games flow" in [architecture](architecture.md)                                                                                                  |
+| Navigation       | Bottom tabs: Standings, Week, Feed, Trades (with a Trades or Free agents switch), Sports; slide-out menu from the right for My team, Profile, Admin, Free agents, Rules and Sign out                        | `ui/nav-links.tsx`, `features/auth/components/header-account.tsx`                                                                                                                                   |
 
 ## How work is done here
 
@@ -536,7 +573,12 @@ Feature ideas that are not limits live in the
   - UT Rio Grande Valley (ESPN id 292) is knowingly missing from the college football pool
     because ESPN's site teams list omits it.
   - Most WTA free agents have no headshot in ESPN's data, so they show initials.
-  - Moves have no cap by decision, so streaming is possible (ADR-004).
+  - Moves have no cap by decision, so streaming is possible (ADR-004). A pickup is refused only
+    while the team's game is being played or just ended (ADR-010).
+  - The pickup lock does not cover golf and tennis majors yet, and a pro game missing from
+    `games` (ESPN unreachable all day) leaves that team open.
+  - A `Just played` chip is 20 px wider than the Add button, so the points column sits 20 px
+    further left on that row.
   - Offers voided by a move get no email.
   - The concurrent-listing guard in `make_free_agent_move` is not covered by pgTAP because it
     needs two sessions.
