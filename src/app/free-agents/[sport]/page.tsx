@@ -14,6 +14,11 @@ import { MovesSwitch } from "@/ui/moves-switch";
 import { EmptyState, PageHeader, PageMain } from "@/ui/page";
 import { makeMoveAction } from "../actions";
 
+// A move waits on ESPN twice inside this page's server action: up to 10 s for the added team's
+// games (the pickup lock) and then up to 20 s for the scores it is priced on. Next applies a
+// page's maxDuration to every Server Action used on it.
+export const maxDuration = 60;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/free-agents/[sport]">): Promise<Metadata> {
