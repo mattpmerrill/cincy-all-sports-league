@@ -8,7 +8,7 @@ import { Alert } from "@/ui/alert";
 import { Button } from "@/ui/button";
 import { FormMessage } from "@/ui/form-message";
 import { UserAvatar } from "@/ui/user-avatar";
-import { AVATAR_PIXELS } from "../avatar";
+import { AVATAR_JPEG_QUALITY, AVATAR_PIXELS } from "../avatar";
 import type { AvatarSource } from "../profile.service";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -23,8 +23,8 @@ type Props = {
 
 /**
  * Crops the photo to a centered square and shrinks it to AVATAR_PIXELS as a JPEG, in the browser.
- * A phone photo is several MB; this is well under 100 KB, so it uploads fast and every avatar is
- * the same shape. createImageBitmap applies the photo's EXIF rotation, so selfies stay upright.
+ * A phone photo is several MB; this is a few tens of KB at most, so it uploads fast, costs little
+ * on every page that shows it, and every avatar is the same shape. createImageBitmap applies the photo's EXIF rotation, so selfies stay upright.
  */
 async function toSquareJpeg(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
@@ -51,7 +51,7 @@ async function toSquareJpeg(file: File): Promise<Blob> {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("encode failed"))),
       "image/jpeg",
-      0.88,
+      AVATAR_JPEG_QUALITY,
     ),
   );
 }

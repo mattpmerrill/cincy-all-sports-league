@@ -27,6 +27,13 @@ export function createAvatarsRepository(db: DbClient) {
       return publicUrl(path);
     },
 
+    /** Deletes the one uploaded photo behind `url`; refuses a URL from anywhere else. */
+    async remove(url: string): Promise<void> {
+      if (!url.startsWith(bucketPrefix)) throw new Error("Not a photo in the avatars bucket.");
+      const { error } = await bucket().remove([url.slice(bucketPrefix.length)]);
+      if (error) throw error;
+    },
+
     /** Deletes every photo in the member's folder except `keepUrl` (all of them when null). */
     async removeAllExcept(userId: string, keepUrl: string | null): Promise<void> {
       const { data, error } = await bucket().list(userId, { limit: 100 });
