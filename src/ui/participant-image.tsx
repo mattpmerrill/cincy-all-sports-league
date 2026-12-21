@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { initialsOf } from "@/domain/membership/membership";
 import { cn } from "cn";
+import { participantImageSources } from "./participant-image-src";
 
 const SIZES = {
   sm: { box: "size-9", px: 36, text: "text-sm" },
@@ -28,11 +29,14 @@ export function ParticipantImage({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  // Failures belong to one src: React reuses this component when a row's participant changes.
+  const [failed, setFailed] = useState({ src, count: 0 });
+  const failures = failed.src === src ? failed.count : 0;
   const { box, px, text } = SIZES[size];
   const shape = kind === "athlete" ? "rounded-full" : "rounded-lg";
+  const current = src ? participantImageSources(src, px)[failures] : undefined;
 
-  if (!src || failed) {
+  if (!current) {
     return (
       <span
         aria-hidden="true"
@@ -51,11 +55,11 @@ export function ParticipantImage({
 
   return (
     <Image
-      src={src}
+      src={current}
       alt=""
       width={px}
       height={px}
-      onError={() => setFailed(true)}
+      onError={() => setFailed({ src, count: failures + 1 })}
       className={cn(
         "shrink-0",
         box,
