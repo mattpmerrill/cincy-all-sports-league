@@ -1,6 +1,7 @@
 import type { LeagueModelSource } from "@/data/league-model";
 import type { OwnerData, SeasonStatus } from "@/domain/league";
-import type { RankMovement } from "@/domain/standings";
+import { standingGaps } from "@/domain/standings";
+import type { RankMovement, StandingNeighbor } from "@/domain/standings";
 import { SPORT_CODES } from "@/domain/sports/sports";
 import type { SportCode } from "@/domain/sports/sports";
 
@@ -35,6 +36,50 @@ export type Leaderboard = {
   claimedTeams: number;
   rows: LeaderboardRow[];
 };
+
+/** The nearest team above or below the viewer's, by name. */
+export type ViewerRival = { name: string; gap: number; others: number };
+
+/** What a signed-in owner is told about their own team above the table. */
+export type ViewerSummary = {
+  slug: string;
+  name: string;
+  rank: number;
+  rankLabel: string;
+  isTied: boolean;
+  total: number;
+  teamCount: number;
+  movement: RankMovement;
+  ahead: ViewerRival | null;
+  behind: ViewerRival | null;
+  /** Names of the other teams on the same points. */
+  levelWith: string[];
+};
+
+/** Null when signed out or when the viewer owns no team. Read from a board already loaded. */
+export function viewerSummary(board: Leaderboard, viewerId: string | null): ViewerSummary | null {
+  const own = viewerId ? board.rows.find((row) => row.owner?.id === viewerId) : undefined;
+  if (!own) return null;
+  const gaps = standingGaps(board.rows, own.teamId);
+  if (!gaps) return null;
+
+  const rival = (n: StandingNeighbor<LeaderboardRow> | null): ViewerRival | null =>
+    n ? { name: n.team.name, gap: n.gap, others: n.others } : null;
+
+  return {
+    slug: own.slug,
+    name: own.name,
+    rank: own.rank,
+    rankLabel: own.rankLabel,
+    isTied: own.isTied,
+    total: own.total,
+    teamCount: board.rows.length,
+    movement: own.movement,
+    ahead: rival(gaps.ahead),
+    behind: rival(gaps.behind),
+    levelWith: gaps.levelWith.map((row) => row.name),
+  };
+}
 
 export function createStandingsService({ model }: { model: LeagueModelSource }) {
   return {
