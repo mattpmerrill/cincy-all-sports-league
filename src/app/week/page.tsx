@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/features/auth/guards";
 import { WeekMatchups, WeekMatchupsFallback } from "@/features/matchups/components/week-matchups";
 import { DaySection } from "@/features/schedule/components/day-section";
+import { DayStrip } from "@/features/schedule/components/day-strip";
 import { GamesPerTeam } from "@/features/schedule/components/games-per-team";
+import { NextDayLink } from "@/features/schedule/components/next-day-link";
 import { TeamFilter } from "@/features/schedule/components/team-filter";
 import { WeekEmpty } from "@/features/schedule/components/week-empty";
 import { WeekHeader } from "@/features/schedule/components/week-header";
@@ -76,17 +78,26 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
         />
       </Suspense>
 
-      <section id="games" aria-label="Games" className="flex scroll-mt-20 flex-col gap-6">
+      <section
+        id="games"
+        aria-label="Games"
+        className="flex scroll-mt-[calc(5rem+env(safe-area-inset-top))] flex-col gap-6"
+      >
         <TeamFilter page={page} />
 
         {page.empty ? (
           <WeekEmpty reason={page.empty} pair={page.selectedOpponent !== null} />
         ) : (
-          <div className="flex flex-col gap-6">
-            {page.days.map((day) => (
-              <DaySection key={day.date} day={day} />
-            ))}
-          </div>
+          <>
+            <DayStrip page={page} />
+            {/* Focus moving up the list must not land under the header and the stuck strip. */}
+            <div className="-mt-4 flex flex-col gap-6 [&_a]:scroll-mt-40">
+              {page.days.map((day) => (
+                <DaySection key={day.date} day={day} />
+              ))}
+              <NextDayLink page={page} />
+            </div>
+          </>
         )}
       </section>
 
