@@ -11,7 +11,9 @@ import {
 } from "@/domain/calendar";
 import type { LeagueData, TeamData } from "@/domain/league";
 import {
+  ALL_DAYS,
   buildWeekSlate,
+  chooseDay,
   describeGame,
   describeStatus,
   filterSlateToTeams,
@@ -49,6 +51,29 @@ export type DayView = {
   games: GameView[];
 };
 
+/** One cell of the day strip. Counts respect the team filter. */
+export type DayTab = {
+  date: string;
+  /** "Monday, Dec 21", for the cell's accessible name. */
+  heading: string;
+  /** "Mon". */
+  weekday: string;
+  dayOfMonth: number;
+  games: number;
+  /** Games in progress right now. */
+  live: number;
+  isToday: boolean;
+  isSelected: boolean;
+};
+
+export type NextDay = { date: string; heading: string; games: number };
+
+/**
+ * The switch between one day and the whole week. `day` is what its link puts in `?day=`; null
+ * leaves it out, which opens the default day.
+ */
+export type DayToggle = { show: "week" | "day"; day: string | null };
+
 export type TeamOption = { slug: string; name: string };
 
 /**
@@ -70,8 +95,17 @@ export type WeekPage = {
   /** Null at the first and last week of the season. */
   prevWeek: string | null;
   nextWeek: string | null;
+  /** The day being shown, or null for the whole week. */
+  selectedDay: string | null;
+  /** Always seven, Monday first. */
+  dayTabs: DayTab[];
+  /** Only the selected day, or all seven for the whole week. */
   days: DayView[];
-  /** Games shown, after any team filter. */
+  /** The next later day of the week with games; null for none, or with the whole week shown. */
+  nextDay: NextDay | null;
+  /** Null when there is no day to switch to (a week with nothing to list). */
+  dayToggle: DayToggle | null;
+  /** Games in the whole week, after any team filter. */
   gameCount: number;
   showdownCount: number;
   /** Every team's game count for the week, whatever the filter. */
@@ -155,6 +189,8 @@ export function createScheduleService(deps: ScheduleDeps) {
       teamSlug?: string;
       /** A second team to show next to `teamSlug`, for a matchup's two sides. */
       vsSlug?: string;
+      /** "all", or a date of the week; see `chooseDay`. */
+      day?: string;
       /** The signed-in user, for the "My team" shortcut. */
       viewerId?: string | null;
     }): Promise<WeekPage | null> {
@@ -179,12 +215,45 @@ export function createScheduleService(deps: ScheduleDeps) {
       const shown = selected
         ? filterSlateToTeams(slate, opponent ? [selected.id, opponent.id] : [selected.id])
         : slate;
-      const days = shown.days.map((day): DayView => ({
+      const selectedDay = chooseDay({
+        days: shown.days,
+        today,
+        requested: input.day,
+        filtered: selected !== null,
+      });
+      const dayTabs = shown.days.map((day): DayTab => ({
         date: day.date,
         heading: formatDayHeading(day.date),
+        weekday: weekdayShort(day.date),
+        dayOfMonth: Number(day.date.slice(8)),
+        games: day.games.length,
+        live: day.games.filter((game) => game.status === "in_progress").length,
         isToday: day.date === today,
-        games: day.games.map((game) => ({ ...game, line: describeStatus(game) })),
+        isSelected: day.date === selectedDay,
       }));
+      // Only what is shown leaves the server: a whole week of games is most of a megabyte of HTML.
+      const days = shown.days
+        .filter((day) => selectedDay === null || day.date === selectedDay)
+        .map((day): DayView => ({
+          date: day.date,
+          heading: formatDayHeading(day.date),
+          isToday: day.date === today,
+          games: day.games.map((game) => ({ ...game, line: describeStatus(game) })),
+        }));
+      const next =
+        selectedDay === null
+          ? undefined
+          : dayTabs.find((tab) => tab.date > selectedDay && tab.games > 0);
+
+      // Where "one day at a time" goes from the whole week: the day an unfiltered week would open.
+      const oneDay = chooseDay({ days: shown.days, today, filtered: false });
+      const dayToggle: DayToggle | null =
+        selectedDay !== null
+          ? { show: "week", day: ALL_DAYS }
+          : oneDay === null
+            ? null
+            : // A filtered week defaults to the whole week, so its link has to name the day.
+              { show: "day", day: selected ? oneDay : null };
 
       const { first, last } = seasonWeeks(league.season.startsOn, league.season.endsOn);
 
@@ -196,7 +265,11 @@ export function createScheduleService(deps: ScheduleDeps) {
         currentWeek,
         prevWeek: weekStart > first ? stepWeek(weekStart, -1) : null,
         nextWeek: weekStart < last ? stepWeek(weekStart, 1) : null,
+        selectedDay,
+        dayTabs,
         days,
+        nextDay: next ? { date: next.date, heading: next.heading, games: next.games } : null,
+        dayToggle,
         gameCount: shown.gameCount,
         showdownCount: shown.showdownCount,
         teams: slate.teams,

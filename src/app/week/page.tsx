@@ -24,12 +24,13 @@ export const metadata: Metadata = {
  * useful page); the header always says which week is showing.
  */
 export default async function WeekPage({ searchParams }: PageProps<"/week">) {
-  const { week, team, vs } = weekSearchSchema.parse(await searchParams);
+  const { week, team, vs, day } = weekSearchSchema.parse(await searchParams);
   const user = await getCurrentUser();
   const page = await getScheduleService().getWeek({
     weekStart: week,
     teamSlug: team,
     vsSlug: vs,
+    day,
     viewerId: user?.id,
   });
 
