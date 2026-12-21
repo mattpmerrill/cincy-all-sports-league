@@ -344,6 +344,15 @@ describe("getTeamWeek", () => {
     expect(week?.games[2]).toMatchObject({ sportLabel: "NFL", isShowdown: true });
   });
 
+  it("says which pick is playing, whichever side it is on", async () => {
+    const week = await setup([showdown, soloA]).service.getTeamWeek("a");
+    expect(week?.games.map((g) => [g.pick.participantId, g.opponent.participantId])).toEqual([
+      ["a-nfl", "opp"],
+      ["a-nfl", "b-nfl"],
+    ]);
+    expect(week?.games[1]?.pick).toMatchObject({ name: "Steelers", shortName: "PIT" });
+  });
+
   it("reads a game as a loss from the team's side when it is the away team that lost", async () => {
     const lost = game({
       status: "final",

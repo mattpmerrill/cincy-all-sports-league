@@ -35,17 +35,21 @@ export function TeamWeekCard({ week }: { week: TeamWeek }) {
         <ul className="flex flex-col divide-y divide-line/70">
           {week.games.map((game) => (
             <li key={game.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+              {/* The member's own team, the one they recognise; the opponent is in words. */}
               <ParticipantImage
-                name={game.opponent.name}
-                src={game.opponent.logoUrl}
+                name={game.pick.name}
+                src={game.pick.logoUrl}
                 kind="team"
                 size="sm"
               />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-semibold">
-                  <span className="font-medium text-text-muted">{game.connector} </span>
+              {/* Names wrap, never truncate: which pick is playing is the point of the row. */}
+              <div className="flex min-w-0 flex-1 flex-col break-words">
+                <span className="text-sm leading-tight font-semibold">{game.pick.name}</span>{" "}
+                <span className="text-sm leading-tight text-text-muted">
+                  <span aria-hidden="true">{game.connector}</span>
+                  <span className="sr-only">{game.connector === "@" ? "at" : "versus"}</span>{" "}
                   {game.opponent.name}
-                </span>
+                </span>{" "}
                 <span className="flex items-center gap-1.5 text-xs text-text-muted">
                   {game.sportLabel}
                   {game.isShowdown ? (

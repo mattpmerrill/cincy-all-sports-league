@@ -132,6 +132,8 @@ export type TeamWeekGame = {
   side: GameSideKey;
   /** "@" when the team travels, "vs" at home or on a neutral field. */
   connector: "vs" | "@";
+  /** The team's own pick in this game. */
+  pick: GameSide;
   opponent: GameSide;
   neutralSite: boolean;
   isShowdown: boolean;
@@ -308,6 +310,7 @@ export function createScheduleService(deps: ScheduleDeps) {
             day: weekdayShort(game.day),
             side,
             connector: side === "away" && !game.neutralSite ? "@" : "vs",
+            pick: game[side],
             opponent: game[opposite(side)],
             neutralSite: game.neutralSite,
             isShowdown: game.isShowdown,
