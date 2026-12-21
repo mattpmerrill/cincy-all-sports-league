@@ -2,19 +2,20 @@ import Link from "next/link";
 import { Trophy } from "lucide-react";
 
 /**
- * Signed-out nudge above the standings. The public board is the league's best invite, so instead
- * of hiding it this says plainly what an account adds and how many teams are still unowned.
+ * Signed-out nudge after the standings. The public board is the league's best invite, so instead
+ * of hiding it this says plainly what an account adds and how many teams are still unowned. It is
+ * stacked at every width because on desktop it lives in the narrow side column.
  */
 export function ClaimInvite({ claimed, total }: { claimed: number; total: number }) {
   return (
     <section
       aria-labelledby="claim-invite-title"
-      className="flex flex-col gap-4 rounded-2xl border border-brand/50 bg-linear-to-br from-brand/15 to-surface p-4 shadow-glow-brand sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-lift"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-on-brand"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/15 text-brand-bright"
         >
           <Trophy className="size-5" />
         </span>
@@ -30,7 +31,7 @@ export function ClaimInvite({ claimed, total }: { claimed: number; total: number
           </p>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Link
           href="/signup?next=%2Fme"
           className="inline-flex h-10 items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand outline-none hover:bg-brand/85 focus-visible:ring-3 focus-visible:ring-ring/60"
