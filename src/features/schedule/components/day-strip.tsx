@@ -65,21 +65,22 @@ function DayCell({ tab, href }: { tab: DayTab; href: string }) {
         </span>
         <span
           className={cn(
-            "tabular min-w-5 rounded-full px-1 text-center text-[0.65rem] leading-4 font-semibold",
+            "tabular flex min-w-5 items-center justify-center gap-1 rounded-full px-1 text-[0.65rem] leading-4 font-semibold",
             isSelected ? "bg-on-brand/20" : "text-text-muted",
             !isSelected && !idle && "bg-surface-high",
           )}
         >
+          {/* Inside the count, where it cannot collide with the day's label at 320px. */}
+          {tab.live > 0 ? (
+            <span
+              className={cn(
+                "size-1.5 animate-live rounded-full",
+                isSelected ? "bg-on-brand" : "bg-brand",
+              )}
+            />
+          ) : null}
           {idle ? "–" : tab.games}
         </span>
-        {tab.live > 0 ? (
-          <span
-            className={cn(
-              "absolute top-1 right-1 size-1.5 animate-live rounded-full",
-              isSelected ? "bg-on-brand" : "bg-brand",
-            )}
-          />
-        ) : null}
       </span>
       <LinkPending />
     </Link>
