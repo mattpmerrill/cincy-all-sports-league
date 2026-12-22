@@ -49,7 +49,7 @@ function DayCell({ tab, href }: { tab: DayTab; href: string }) {
       <span aria-hidden="true" className="contents">
         <span
           className={cn(
-            "text-[0.65rem] leading-none font-semibold uppercase",
+            "text-[0.65rem] leading-none font-semibold tracking-tight uppercase",
             !isSelected && (isToday ? "text-text" : "text-text-muted"),
           )}
         >
@@ -108,7 +108,7 @@ function ToggleLink({ page, toggle }: { page: WeekPage; toggle: DayToggle }) {
 export function DayStrip({ page }: { page: WeekPage }) {
   return (
     <>
-      <div className="-mb-5 flex items-center justify-between gap-3">
+      <div className="-mt-3 -mb-5 flex items-center justify-between gap-3">
         <p className="text-sm text-text-muted">Games by day</p>
         {page.dayToggle ? <ToggleLink page={page} toggle={page.dayToggle} /> : null}
       </div>

@@ -42,25 +42,33 @@ export function TeamWeekCard({ week }: { week: TeamWeek }) {
                 kind="team"
                 size="sm"
               />
-              {/* Names wrap, never truncate: which pick is playing is the point of the row. */}
-              <div className="flex min-w-0 flex-1 flex-col break-words">
-                <span className="text-sm leading-tight font-semibold">{game.pick.name}</span>{" "}
-                <span className="text-sm leading-tight text-text-muted">
-                  <span aria-hidden="true">{game.connector}</span>
-                  <span className="sr-only">{game.connector === "@" ? "at" : "versus"}</span>{" "}
-                  {game.opponent.name}
-                </span>{" "}
-                <span className="flex items-center gap-1.5 text-xs text-text-muted">
-                  {game.sportLabel}
-                  {game.isShowdown ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-brand-bright">
-                      <Swords aria-hidden="true" className="size-3" />
-                      Showdown
-                    </span>
-                  ) : null}
-                </span>
+              {/* On the narrowest phones the result drops under the names, so they get the full
+                  width instead of breaking word by word beside it. */}
+              <div className="flex min-w-0 flex-1 flex-col gap-1 min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-3">
+                {/* Names wrap, never truncate: which pick is playing is the point of the row. */}
+                <div className="flex min-w-0 flex-1 flex-col break-words">
+                  <span className="text-sm leading-tight font-semibold">{game.pick.name}</span>{" "}
+                  <span className="text-sm leading-tight text-text-muted">
+                    <span aria-hidden="true">{game.connector}</span>
+                    <span className="sr-only">{game.connector === "@" ? "at" : "versus"}</span>{" "}
+                    {game.opponent.name}
+                  </span>{" "}
+                  <span className="flex items-center gap-1.5 text-xs text-text-muted">
+                    {game.sportLabel}
+                    {game.isShowdown ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-brand-bright">
+                        <Swords aria-hidden="true" className="size-3" />
+                        Showdown
+                      </span>
+                    ) : null}
+                  </span>
+                </div>
+                <GameStatus
+                  line={game.result}
+                  stacked
+                  className="shrink-0 items-start min-[360px]:items-end min-[360px]:text-right"
+                />
               </div>
-              <GameStatus line={game.result} stacked className="shrink-0 text-right" />
             </li>
           ))}
         </ul>
