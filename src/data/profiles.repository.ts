@@ -154,6 +154,22 @@ export function createProfilesRepository(db: DbClient) {
       return data ? toProfile(data) : null;
     },
 
+    /**
+     * Repoints a photo only while the row still holds `from`, so a member who changed it in the
+     * meantime is never overwritten. False when it no longer does.
+     */
+    async swapAvatarUrl(id: string, from: string, to: string): Promise<boolean> {
+      const { data, error } = await db
+        .from("profiles")
+        .update({ avatar_url: to })
+        .eq("id", id)
+        .eq("avatar_url", from)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      return data !== null;
+    },
+
     async setRole(id: string, role: UserRole): Promise<Profile | null> {
       const { data, error } = await db
         .from("profiles")

@@ -2,7 +2,10 @@
  * Profile photo rules, shared by the browser (which crops and shrinks before upload) and the
  * server (which checks what actually arrived). The byte cap matches the storage bucket's limit.
  */
-export const AVATAR_PIXELS = 512;
+// The largest slot a photo fills is 80 CSS px, which is 240 device pixels on a 3x phone.
+export const AVATAR_PIXELS = 256;
+/** JPEG quality on canvas's 0 to 1 scale. */
+export const AVATAR_JPEG_QUALITY = 0.82;
 export const AVATAR_MAX_BYTES = 1_048_576;
 export const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export type AvatarType = (typeof AVATAR_TYPES)[number];
