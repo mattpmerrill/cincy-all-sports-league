@@ -2,11 +2,47 @@
 
 Where the project stands and how to pick it up. Update this at the end of each working session.
 
-**As of 2026-12-20.** Everything under "Shipped" and "What is live" is live on
+**As of 2026-12-21.** Everything under "Shipped" and "What is live" is live on
 https://www.cincysports.xyz, `main` is clean and deployed, and production has every migration in
 `supabase/migrations/` applied (47, checked on 2026-11-29; nothing shipped since adds one). There
 are no side branches, worktrees or open pull requests. Weekly matchups have rolled every Monday
 since 2026-10-05.
+
+## Shipped 2026-12-21: lighter images, one day at a time, standings first
+
+A code, UX and performance review of the live app (390 px phone), then three pull requests. No
+migration, no scoring or sync change.
+
+- **Images** (PR #15, [ADR-011](decisions/ADR-011-image-sizes-without-an-optimizer.md)): ESPN logos
+  and headshots come from ESPN's own resizer at 3x the drawn size, with the original and then
+  initials as fallbacks. Vercel image optimization stays off. New member photos are stored at 256 px.
+- **Week page** (PR #17, [ADR-006](decisions/ADR-006-weekly-games-feed.md)): a sticky Monday to
+  Sunday strip, one day per view (`?day=`, `all` for the whole week). It opens on today, or on
+  yesterday while last night's games are still live and none of today's are. A member's own matchup
+  shows first with the others folded. The team page's "This week" names the pick that is playing.
+- **Standings page** (PR #16): the table comes before trash talk and the claim invite, the hero is
+  compact, a long announcement is folded, and a signed-in owner gets a "Your team" card (rank,
+  points, gap to the teams around them, this week's matchup). The feed read no longer holds up or
+  breaks the standings.
+- **Production data.** `pnpm avatars:shrink --write` repointed the 8 uploaded member photos to
+  256 px copies (774 KB to 129 KB in total). The originals are still in the bucket. The rollback map
+  is on Matt's Mac at `~/.hermes/handoffs/cincy-ux-perf-2026-12-21/avatar-rollback-prod.json`.
+
+| Production, 390 px, signed out | Before    | After    |
+| ------------------------------ | --------- | -------- |
+| `/week` HTML (uncompressed)    | 932 KB    | 319 KB   |
+| `/week` page height            | 26,710 px | 8,106 px |
+| `/week` ESPN logos, whole week | 5.7 MB    | 0.7 MB   |
+| `/` first standings row        | 1,219 px  | 399 px   |
+
+- **Verified before merge:** `pnpm check` (1816 tests), `pnpm build` and Playwright (27 of 27) on the
+  three branches combined, plus a browser pass at 320, 390 and 1280 px on a local stack, signed in
+  and out. **After the deploy:** every page scrolled signed out, no broken image and no fallback to
+  an ESPN original, and a day tap on `/week`.
+- **Not verified:** a real phone, a screen reader, the signed-in views in production, and pgTAP (not
+  run, no SQL changed).
+- **Known gap:** the league week turns over at Monday midnight Eastern (10 pm Sunday in Utah), so a
+  Sunday game still running then is on the previous week's page. This was already so.
 
 ## Shipped 2026-12-20: no pickups during a game
 
@@ -542,8 +578,8 @@ Feature ideas that are not limits live in the
   - Golf and tennis tournaments are not on the Week page (team sports only, ADR-006).
   - A newly picked college team shows its games after the next live refresh (pro leagues store
     every game, so a pro pick shows at once). A game ESPN deletes outright is never removed.
-  - Every image is served unoptimized (`images.unoptimized` in `next.config.ts`), so ESPN logos
-    and headshots arrive at ESPN's size instead of being resized for the device.
+  - ESPN's image resizer is undocumented. If it goes away, pages fall back to the full-size
+    originals (heavier, not broken) and nothing alerts us (ADR-011).
 - Weekly matchups (full reasoning in
   [ADR-007](decisions/ADR-007-weekly-matchups.md)):
   - The record shown on a past week's view is season-to-date, not "as of" that week.
