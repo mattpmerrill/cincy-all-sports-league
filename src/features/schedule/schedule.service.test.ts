@@ -10,7 +10,10 @@ const matt = { id: "u1", displayName: "Matt", avatarUrl: null };
 const now = new Date("2026-10-07T16:00:00Z");
 
 /** A games source that behaves like the database filter: `[from, to)` on the start instant. */
-function setup(games: Game[], options: { data?: ReturnType<typeof leagueData> | null } = {}) {
+function setup(
+  games: Game[],
+  options: { data?: ReturnType<typeof leagueData> | null; at?: Date } = {},
+) {
   const source = vi.fn(async (_season: string, fromIso: string, toIso: string) =>
     games.filter((g) => {
       const t = new Date(g.startsAt).getTime();
@@ -24,7 +27,7 @@ function setup(games: Game[], options: { data?: ReturnType<typeof leagueData> | 
   const service = createScheduleService({
     league: async () => data,
     games: source,
-    now: () => now,
+    now: () => options.at ?? now,
   });
   return { service, source };
 }
@@ -95,7 +98,7 @@ describe("getWeek: choosing the week", () => {
 
 describe("getWeek: the slate", () => {
   it("lists days with headings, marks today, and attaches each game's neutral status line", async () => {
-    const page = await setup([soloA, showdown, unheld]).service.getWeek({});
+    const page = await setup([soloA, showdown, unheld]).service.getWeek({ day: "all" });
     expect(page?.days).toHaveLength(7);
     expect(page?.days.map((d) => d.isToday)).toEqual([
       false,
@@ -213,8 +216,150 @@ describe("getWeek: late games and daylight saving", () => {
       startsAt: "2026-10-12T02:30:00Z", // Sun Oct 11, 10:30 pm EDT
     });
     const { service } = setup([late]);
-    expect((await service.getWeek({}))?.days[6]?.games).toHaveLength(1);
+    expect((await service.getWeek({ day: "all" }))?.days[6]?.games).toHaveLength(1);
     expect((await service.getWeek({ weekStart: "2026-10-12" }))?.gameCount).toBe(0);
+  });
+});
+
+describe("getWeek: one day at a time", () => {
+  const live = game({
+    status: "in_progress",
+    home: side("b-nfl"),
+    away: side("o"),
+    startsAt: "2026-10-07T17:00:00Z", // Wed Oct 7
+  });
+
+  it("returns only the selected day's games, today by default, with the week's totals", async () => {
+    const page = await setup([soloA, showdown, live]).service.getWeek({});
+    expect(page?.selectedDay).toBe("2026-10-07");
+    expect(page?.days.map((d) => d.date)).toEqual(["2026-10-07"]);
+    expect(page?.days[0]?.games.map((g) => g.id)).toEqual([live.id, soloA.id]);
+    expect(JSON.stringify(page)).not.toContain(showdown.id);
+    expect(page?.gameCount).toBe(3);
+    expect(page?.showdownCount).toBe(1);
+    expect(page?.teams.map((t) => t.games)).toEqual([2, 2, 0]);
+  });
+
+  it("gives seven tabs with counts, live games, today and the selection", async () => {
+    const page = await setup([soloA, showdown, live]).service.getWeek({ day: "2026-10-11" });
+    expect(page?.dayTabs.map((t) => [t.weekday, t.dayOfMonth, t.games, t.live])).toEqual([
+      ["Mon", 5, 0, 0],
+      ["Tue", 6, 0, 0],
+      ["Wed", 7, 2, 1],
+      ["Thu", 8, 0, 0],
+      ["Fri", 9, 0, 0],
+      ["Sat", 10, 0, 0],
+      ["Sun", 11, 1, 0],
+    ]);
+    expect(page?.dayTabs.filter((t) => t.isToday).map((t) => t.date)).toEqual(["2026-10-07"]);
+    expect(page?.dayTabs.filter((t) => t.isSelected).map((t) => t.date)).toEqual(["2026-10-11"]);
+    expect(page?.dayTabs[0]?.heading).toBe("Monday, Oct 5");
+  });
+
+  it("counts only the filtered team's games, also for days that are not selected", async () => {
+    const page = await setup([soloA, showdown, live]).service.getWeek({
+      teamSlug: "a",
+      day: "2026-10-07",
+    });
+    expect(page?.dayTabs.map((t) => [t.games, t.live])).toEqual([
+      [0, 0],
+      [0, 0],
+      [1, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [1, 0],
+    ]);
+    expect(page?.days.flatMap((d) => d.games.map((g) => g.id))).toEqual([soloA.id]);
+  });
+
+  it("offers the next later day with games, and none after the last", async () => {
+    const { service } = setup([soloA, showdown]);
+    expect((await service.getWeek({}))?.nextDay).toEqual({
+      date: "2026-10-11",
+      heading: "Sunday, Oct 11",
+      games: 1,
+    });
+    expect((await service.getWeek({ day: "2026-10-11" }))?.nextDay).toBeNull();
+    expect((await service.getWeek({ day: "all" }))?.nextDay).toBeNull();
+  });
+
+  it("moves to the next day with games when today has none, but still shows today if asked", async () => {
+    const { service } = setup([showdown]);
+    expect((await service.getWeek({}))?.selectedDay).toBe("2026-10-11");
+    const today = await service.getWeek({ day: "2026-10-07" });
+    expect(today?.selectedDay).toBe("2026-10-07");
+    expect(today?.days).toMatchObject([{ date: "2026-10-07", games: [] }]);
+    expect(today?.nextDay?.date).toBe("2026-10-11");
+  });
+
+  it("opens another week on its first day with games and ignores a date from elsewhere", async () => {
+    const nextSunday = game({
+      home: side("a-nfl"),
+      away: side("o"),
+      startsAt: "2026-10-18T17:00:00Z",
+    });
+    const page = await setup([nextSunday]).service.getWeek({
+      weekStart: "2026-10-12",
+      day: "2026-10-07",
+    });
+    expect(page?.selectedDay).toBe("2026-10-18");
+  });
+
+  it("switches between one day and the whole week", async () => {
+    const { service } = setup([soloA, showdown]);
+    expect((await service.getWeek({}))?.dayToggle).toEqual({ show: "week", day: "all" });
+    const all = await service.getWeek({ day: "all" });
+    expect(all?.selectedDay).toBeNull();
+    expect(all?.days).toHaveLength(7);
+    expect(all?.dayTabs.some((t) => t.isSelected)).toBe(false);
+    expect(all?.dayToggle).toEqual({ show: "day", day: null });
+    // With a filter the whole week is the default, so going to one day has to name it.
+    const filtered = await service.getWeek({ teamSlug: "a" });
+    expect(filtered?.selectedDay).toBeNull();
+    expect(filtered?.dayToggle).toEqual({ show: "day", day: "2026-10-07" });
+    expect((await setup([]).service.getWeek({}))?.dayToggle).toBeNull();
+  });
+});
+
+describe("getWeek: late games after midnight Eastern", () => {
+  // Wed Dec 23, 12:30 am Eastern, which is still 10:30 pm Tuesday in Mountain time.
+  const at = new Date("2026-12-23T05:30:00Z");
+  const lateGame = game({
+    sport: "nba",
+    status: "in_progress",
+    home: side("a-nba"),
+    away: side("o"),
+    startsAt: "2026-12-23T03:30:00Z", // Tue Dec 22, 10:30 pm EST
+  });
+  const tonight = game({
+    sport: "nba",
+    home: side("b-nba"),
+    away: side("o"),
+    startsAt: "2026-12-24T00:00:00Z", // Wed Dec 23, 7 pm EST
+  });
+
+  it("opens on last night while it is still being played, with today marked and next", async () => {
+    const { service } = setup([lateGame, tonight], { at });
+    const page = await service.getWeek({});
+    expect(page?.selectedDay).toBe("2026-12-22");
+    expect(page?.days).toMatchObject([{ date: "2026-12-22", isToday: false }]);
+    expect(page?.days[0]?.games.map((g) => g.id)).toEqual([lateGame.id]);
+    expect(page?.dayTabs.filter((t) => t.isToday).map((t) => t.date)).toEqual(["2026-12-23"]);
+    expect(page?.dayTabs.filter((t) => t.isSelected).map((t) => [t.date, t.live])).toEqual([
+      ["2026-12-22", 1],
+    ]);
+    expect(page?.nextDay).toMatchObject({ date: "2026-12-23", games: 1 });
+  });
+
+  it("goes back to that same day from the whole week", async () => {
+    const { service } = setup([lateGame, tonight], { at });
+    // The link leaves the day out, so it opens the default again.
+    expect((await service.getWeek({ day: "all" }))?.dayToggle).toEqual({ show: "day", day: null });
+    // A filtered week has to name the day, and it names the live one.
+    const filtered = await service.getWeek({ teamSlug: "a" });
+    expect(filtered?.selectedDay).toBeNull();
+    expect(filtered?.dayToggle).toEqual({ show: "day", day: "2026-12-22" });
   });
 });
 
@@ -241,6 +386,15 @@ describe("getTeamWeek", () => {
       ["Sun", "home", "CIN", "Sun 1:00 PM"],
     ]);
     expect(week?.games[2]).toMatchObject({ sportLabel: "NFL", isShowdown: true });
+  });
+
+  it("says which pick is playing, whichever side it is on", async () => {
+    const week = await setup([showdown, soloA]).service.getTeamWeek("a");
+    expect(week?.games.map((g) => [g.pick.participantId, g.opponent.participantId])).toEqual([
+      ["a-nfl", "opp"],
+      ["a-nfl", "b-nfl"],
+    ]);
+    expect(week?.games[1]?.pick).toMatchObject({ name: "Steelers", shortName: "PIT" });
   });
 
   it("reads a game as a loss from the team's side when it is the away team that lost", async () => {

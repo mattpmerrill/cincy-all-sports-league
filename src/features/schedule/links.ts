@@ -1,10 +1,16 @@
 /**
  * The Week page's address for a week and, optionally, one fantasy team or a pair of them (`vs` is
- * the second team and only means something next to `team`). Defaults are left out so the common
- * links stay clean: `/week` is the current week of everyone.
+ * the second team and only means something next to `team`) and a day of that week (or "all" of
+ * them). Defaults are left out so the common links stay clean: `/week` is the current week of
+ * everyone, opened on whichever day `chooseDay` picks.
  */
 export function weekHref(
-  options: { week?: string | null; team?: string | null; vs?: string | null } = {},
+  options: {
+    week?: string | null;
+    team?: string | null;
+    vs?: string | null;
+    day?: string | null;
+  } = {},
 ): string {
   const params = new URLSearchParams();
   if (options.week) params.set("week", options.week);
@@ -12,6 +18,7 @@ export function weekHref(
     params.set("team", options.team);
     if (options.vs) params.set("vs", options.vs);
   }
+  if (options.day) params.set("day", options.day);
   const query = params.toString();
   return query ? `/week?${query}` : "/week";
 }

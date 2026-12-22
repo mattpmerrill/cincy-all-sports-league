@@ -14,6 +14,9 @@ export const GAME_STATUSES = [
 ] as const;
 export type GameStatus = (typeof GAME_STATUSES)[number];
 
+/** A game being played right now: what the live dot counts and the Week page's default day follows. */
+export const isLive = (game: { status: GameStatus }): boolean => game.status === "in_progress";
+
 /**
  * Sports that play head-to-head games, derived from the catalog so a new team sport shows up
  * here by itself. Golf and tennis are tournaments with a field, not games, and are not on the

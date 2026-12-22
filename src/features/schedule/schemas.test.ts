@@ -71,6 +71,20 @@ describe("weekSearchSchema", () => {
   });
 });
 
+describe("weekSearchSchema: day", () => {
+  it("accepts a real date or the whole week", () => {
+    expect(weekSearchSchema.parse({ day: "2026-12-24" }).day).toBe("2026-12-24");
+    expect(weekSearchSchema.parse({ day: "all" }).day).toBe("all");
+  });
+
+  it("ignores anything else without losing the other parameters", () => {
+    for (const day of ["2026-02-30", "today", "ALL", "", "24", ["2026-12-24", "all"]]) {
+      const parsed = weekSearchSchema.parse({ team: "coop", day });
+      expect(parsed, String(day)).toMatchObject({ team: "coop", day: undefined });
+    }
+  });
+});
+
 describe("gamesRangeSchema", () => {
   it("accepts exactly live and weeks", () => {
     expect(gamesRangeSchema.safeParse("live").success).toBe(true);
@@ -99,6 +113,17 @@ describe("weekHref", () => {
       "/week?week=2026-10-12&team=coop&vs=dirks",
     );
     expect(weekHref({ vs: "dirks" })).toBe("/week");
+  });
+});
+
+describe("weekHref: day", () => {
+  it("leaves the default day out and carries a chosen one after the other parameters", () => {
+    expect(weekHref({ day: null })).toBe("/week");
+    expect(weekHref({ day: "2026-12-24" })).toBe("/week?day=2026-12-24");
+    expect(weekHref({ day: "all" })).toBe("/week?day=all");
+    expect(weekHref({ week: "2026-10-12", team: "coop", vs: "dirks", day: "all" })).toBe(
+      "/week?week=2026-10-12&team=coop&vs=dirks&day=all",
+    );
   });
 });
 

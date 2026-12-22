@@ -223,7 +223,18 @@ page -> getWeek / getTeamWeek (feature service)
      -> domain buildWeekSlate: games by Eastern day, the fantasy teams holding each side,
         showdowns, per-team counts
      -> describeStatus / describeGame: "1:00 PM", "17–14", "W 27–24"
+     -> Week page only: domain chooseDay picks the day; only that day's games go to the page
 ```
+
+The Week page shows one day at a time, named by `?day=` (an ISO date, or `all` for the whole week).
+`chooseDay` owns the default: today in the current week (else the next day with games, else the
+latest one), the first day with games in another week, and the whole week when a team or pair filter
+is on. In the current week it stays on yesterday while yesterday has a live game and today has none,
+because an Eastern day ends while members further west are still watching its late games. That
+reaches back one day only, never into the week before. The service returns only the shown days, plus
+seven day tabs with game and live counts for the strip. Days are plain links, so the choice survives
+back, forward and sharing; a small client component (`useLinkStatus`) marks the tapped link while the
+server answers.
 
 The league week (Monday to Sunday, Eastern) belongs to `domain/calendar/week.ts`; a game is on the
 Eastern day it starts, so a 10:30 pm tip-off stays on its own day across both clock changes. The

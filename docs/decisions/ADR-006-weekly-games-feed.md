@@ -79,7 +79,13 @@ ESPN mapping mirror it, and a test fails if the enum and the domain list disagre
 back (nearest season week, all teams) instead of returning 404: they are harmless filters, a stale
 bookmark should still land somewhere useful, and clamping the week to the season bounds how many
 cache entries the URL can create. Games that two different fantasy teams hold opposite sides of are
-marked as showdowns.
+marked as showdowns. The page renders one day at a time (`?day=`, chosen by `chooseDay` when absent
+or unusable; `all` for the whole week, which is also the default with a team filter), because a full
+week of the league's games was about 930 KB of HTML and 30 phone screens. The day is only a view of
+the week already read, so it adds no cache entry and no query. The default is today, except that
+while yesterday still has a live game and today has none it stays on yesterday: days are Eastern, and
+members further west are still watching last night's late games. Only one day back and never into
+the previous week, so a game stuck as live cannot pin the page.
 
 **Team sports only in v1.** Golf and tennis are tournaments with a field, not games, and their feed
 is ESPN's tournament field data, which cannot be recorded or verified from here. Athletes on the

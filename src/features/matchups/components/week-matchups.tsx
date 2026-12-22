@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Alert } from "@/ui/alert";
 import { EmptyState, PageSection } from "@/ui/page";
@@ -80,12 +81,30 @@ export async function WeekMatchups({
       ) : (
         <>
           {data.mine ? <MatchupCard matchup={data.mine} gamesHref={gamesHref(data.mine)} /> : null}
-          {data.others.length > 0 ? (
+          {data.others.length === 0 ? null : data.mine ? (
+            // A member came for their own matchup and then the games, so the rest wait behind a
+            // tap. Without one of their own, the list is the section and stays open.
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3 text-sm font-semibold outline-none marker:hidden hover:border-text-muted focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
+                {data.others.length} other {data.others.length === 1 ? "matchup" : "matchups"}
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 text-text-muted transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <MatchupList
+                matchups={data.others}
+                gamesHref={gamesHref}
+                label={listLabel}
+                className="pt-2.5"
+              />
+            </details>
+          ) : (
             <div className="flex flex-col gap-2.5">
               <h3 className="text-lg font-bold">{listLabel}</h3>
               <MatchupList matchups={data.others} gamesHref={gamesHref} label={listLabel} />
             </div>
-          ) : null}
+          )}
           {data.byeTeams.length > 0 ? (
             <p className="text-sm text-text-muted">
               On a bye:{" "}
