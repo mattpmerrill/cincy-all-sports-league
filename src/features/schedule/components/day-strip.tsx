@@ -5,8 +5,9 @@ import type { DayTab, DayToggle, WeekPage } from "../schedule.service";
 import { LinkPending } from "./link-pending";
 
 /**
- * A link to another view of the same week, keeping the filter. It lands on the games list so the
- * strip and the new list are in view wherever the tap came from, with or without JavaScript.
+ * A link to another view of the same week, keeping the filter. A tap lands on the games list, so
+ * the strip and the new list are in view wherever it came from. That takes JavaScript: the page
+ * streams in behind its loading screen, so a full load of the same address stays at the top.
  */
 export function dayHref(page: WeekPage, day: string | null): string {
   const href = weekHref({

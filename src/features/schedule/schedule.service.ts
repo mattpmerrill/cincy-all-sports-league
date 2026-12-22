@@ -17,6 +17,7 @@ import {
   describeGame,
   describeStatus,
   filterSlateToTeams,
+  isLive,
   opposite,
   teamGames,
   teamSide,
@@ -229,7 +230,7 @@ export function createScheduleService(deps: ScheduleDeps) {
         weekday: weekdayShort(day.date),
         dayOfMonth: Number(day.date.slice(8)),
         games: day.games.length,
-        live: day.games.filter((game) => game.status === "in_progress").length,
+        live: day.games.filter(isLive).length,
         isToday: day.date === today,
         isSelected: day.date === selectedDay,
       }));

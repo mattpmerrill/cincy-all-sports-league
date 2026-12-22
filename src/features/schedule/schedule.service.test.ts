@@ -10,7 +10,10 @@ const matt = { id: "u1", displayName: "Matt", avatarUrl: null };
 const now = new Date("2026-10-07T16:00:00Z");
 
 /** A games source that behaves like the database filter: `[from, to)` on the start instant. */
-function setup(games: Game[], options: { data?: ReturnType<typeof leagueData> | null } = {}) {
+function setup(
+  games: Game[],
+  options: { data?: ReturnType<typeof leagueData> | null; at?: Date } = {},
+) {
   const source = vi.fn(async (_season: string, fromIso: string, toIso: string) =>
     games.filter((g) => {
       const t = new Date(g.startsAt).getTime();
@@ -24,7 +27,7 @@ function setup(games: Game[], options: { data?: ReturnType<typeof leagueData> | 
   const service = createScheduleService({
     league: async () => data,
     games: source,
-    now: () => now,
+    now: () => options.at ?? now,
   });
   return { service, source };
 }
@@ -316,6 +319,47 @@ describe("getWeek: one day at a time", () => {
     expect(filtered?.selectedDay).toBeNull();
     expect(filtered?.dayToggle).toEqual({ show: "day", day: "2026-10-07" });
     expect((await setup([]).service.getWeek({}))?.dayToggle).toBeNull();
+  });
+});
+
+describe("getWeek: late games after midnight Eastern", () => {
+  // Wed Dec 23, 12:30 am Eastern, which is still 10:30 pm Tuesday in Mountain time.
+  const at = new Date("2026-12-23T05:30:00Z");
+  const lateGame = game({
+    sport: "nba",
+    status: "in_progress",
+    home: side("a-nba"),
+    away: side("o"),
+    startsAt: "2026-12-23T03:30:00Z", // Tue Dec 22, 10:30 pm EST
+  });
+  const tonight = game({
+    sport: "nba",
+    home: side("b-nba"),
+    away: side("o"),
+    startsAt: "2026-12-24T00:00:00Z", // Wed Dec 23, 7 pm EST
+  });
+
+  it("opens on last night while it is still being played, with today marked and next", async () => {
+    const { service } = setup([lateGame, tonight], { at });
+    const page = await service.getWeek({});
+    expect(page?.selectedDay).toBe("2026-12-22");
+    expect(page?.days).toMatchObject([{ date: "2026-12-22", isToday: false }]);
+    expect(page?.days[0]?.games.map((g) => g.id)).toEqual([lateGame.id]);
+    expect(page?.dayTabs.filter((t) => t.isToday).map((t) => t.date)).toEqual(["2026-12-23"]);
+    expect(page?.dayTabs.filter((t) => t.isSelected).map((t) => [t.date, t.live])).toEqual([
+      ["2026-12-22", 1],
+    ]);
+    expect(page?.nextDay).toMatchObject({ date: "2026-12-23", games: 1 });
+  });
+
+  it("goes back to that same day from the whole week", async () => {
+    const { service } = setup([lateGame, tonight], { at });
+    // The link leaves the day out, so it opens the default again.
+    expect((await service.getWeek({ day: "all" }))?.dayToggle).toEqual({ show: "day", day: null });
+    // A filtered week has to name the day, and it names the live one.
+    const filtered = await service.getWeek({ teamSlug: "a" });
+    expect(filtered?.selectedDay).toBeNull();
+    expect(filtered?.dayToggle).toEqual({ show: "day", day: "2026-12-22" });
   });
 });
 

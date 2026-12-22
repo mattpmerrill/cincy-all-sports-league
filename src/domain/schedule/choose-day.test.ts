@@ -1,13 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { weekDays } from "@/domain/calendar";
 import { ALL_DAYS, chooseDay } from "./choose-day";
+import type { GameStatus } from "./types";
 
 const MONDAY = "2026-12-21";
 const dates = weekDays(MONDAY); // Mon Dec 21 .. Sun Dec 27
 
 /** A week with games on the given weekdays (0 is Monday). */
 const week = (...playing: number[]) =>
-  dates.map((date, i) => ({ date, games: playing.includes(i) ? ["game"] : [] }));
+  dates.map((date, i) => ({
+    date,
+    games: playing.includes(i) ? [{ status: "scheduled" as GameStatus }] : [],
+  }));
+
+/** A week with one game on each of the given weekdays, in the given state. */
+const weekOf = (statuses: Partial<Record<number, GameStatus>>) =>
+  dates.map((date, i) => {
+    const status = statuses[i];
+    return { date, games: status ? [{ status }] : [] };
+  });
 
 const choose = (
   days: ReturnType<typeof week>,
@@ -63,5 +74,44 @@ describe("chooseDay: the default", () => {
   it("is the whole week when there are no games at all", () => {
     expect(choose(week())).toBeNull();
     expect(choose(week(), { today: "2027-01-01" })).toBeNull();
+  });
+});
+
+describe("chooseDay: last night's games after midnight Eastern", () => {
+  // Today is Wednesday Dec 23; 0 is Monday.
+  const today = "2026-12-23";
+
+  it("stays on yesterday while it has a live game and today has none", () => {
+    expect(choose(weekOf({ 1: "in_progress", 2: "scheduled" }), { today })).toBe("2026-12-22");
+  });
+
+  it("stays on yesterday when today has no games at all", () => {
+    expect(choose(weekOf({ 1: "in_progress", 4: "scheduled" }), { today })).toBe("2026-12-22");
+  });
+
+  it("is today once today has a live game too", () => {
+    expect(choose(weekOf({ 1: "in_progress", 2: "in_progress" }), { today })).toBe(today);
+  });
+
+  it("is today once yesterday's games are over", () => {
+    for (const status of ["final", "postponed", "canceled", "scheduled"] as const) {
+      expect(choose(weekOf({ 1: status, 2: "scheduled" }), { today }), status).toBe(today);
+    }
+  });
+
+  it("is not pinned by a game stuck as live two days ago", () => {
+    expect(choose(weekOf({ 0: "in_progress", 2: "scheduled" }), { today })).toBe(today);
+  });
+
+  it("does not reach into another week: on a Monday it is today", () => {
+    // Yesterday (Sunday Dec 20) is not one of the shown days; this week's Sunday is not it.
+    expect(choose(weekOf({ 0: "scheduled", 6: "in_progress" }), { today: MONDAY })).toBe(MONDAY);
+  });
+
+  it("gives way to an explicit day or the whole week, and leaves a filter alone", () => {
+    const days = weekOf({ 1: "in_progress", 2: "scheduled" });
+    expect(choose(days, { today, requested: today })).toBe(today);
+    expect(choose(days, { today, requested: ALL_DAYS })).toBeNull();
+    expect(choose(days, { today, filtered: true })).toBeNull();
   });
 });

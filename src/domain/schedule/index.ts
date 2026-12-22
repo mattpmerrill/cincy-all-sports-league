@@ -1,4 +1,4 @@
-export { GAME_SPORTS, GAME_STATUSES, isGameSport, opposite } from "./types";
+export { GAME_SPORTS, GAME_STATUSES, isGameSport, isLive, opposite } from "./types";
 export type { Game, GameSide, GameSideKey, GameStatus } from "./types";
 export { ALL_DAYS, chooseDay } from "./choose-day";
 export type { ChoosableDay } from "./choose-day";
