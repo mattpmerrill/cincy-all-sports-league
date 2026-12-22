@@ -2,8 +2,9 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import type { Message } from "@/domain/feed";
 import { relativeTime } from "@/lib/time";
+import { Skeleton } from "@/ui/skeleton";
 import { UserAvatar } from "@/ui/user-avatar";
-import { getFeedService } from "../feed.server";
+import { getSafeFeedReads } from "../feed.server";
 import { LeagueBadge } from "./league-post-card";
 
 const PREVIEW_COUNT = 3;
@@ -47,9 +48,30 @@ function Line({ message, now }: { message: Message; now: Date }) {
   );
 }
 
-/** A compact look at the latest messages, linking to the full feed. */
+/** Holds the preview's place, at about its height, while the feed is read. */
+export function LatestTrashTalkFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading latest trash talk"
+      className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-lift"
+    >
+      <Skeleton className="h-6 w-44" />
+      {Array.from({ length: PREVIEW_COUNT }, (_, i) => (
+        <Skeleton key={i} className="h-14 w-full" />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A compact look at the latest messages, linking to the full feed. Renders nothing when the read
+ * fails: the Standings page must not fail over a preview.
+ */
 export async function LatestTrashTalk({ className }: { className?: string }) {
-  const messages = await (await getFeedService()).getLatest(PREVIEW_COUNT);
+  const latest = await getSafeFeedReads().latestMessages(PREVIEW_COUNT);
+  if (!latest.ok) return null;
+  const messages = latest.value;
   const now = new Date();
   return (
     <section

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createLeagueModelSource } from "@/data/league-model";
 import { SPORT_CODES } from "@/domain/sports/sports";
 import { leagueData, wins } from "@/domain/league/fixtures";
-import { createStandingsService } from "./standings.service";
+import { createStandingsService, viewerSummary } from "./standings.service";
 
 const service = (data: ReturnType<typeof leagueData> | null) =>
   createStandingsService({
@@ -43,5 +43,42 @@ describe("getLeaderboard", () => {
 
     expect(board?.claimedTeams).toBe(1);
     expect(board?.rows).toHaveLength(3);
+  });
+});
+
+describe("viewerSummary", () => {
+  const owner = { id: "u1", displayName: "Matt", avatarUrl: null };
+  const board = async () => {
+    const found = await service(
+      leagueData({
+        teams: [{ id: "a" }, { id: "b", owner }, { id: "c" }],
+        results: [wins("a-nfl", 3), wins("b-nfl", 2), wins("c-nfl", 1)],
+      }),
+    ).getLeaderboard();
+    if (!found) throw new Error("no board");
+    return found;
+  };
+
+  it("is null for a visitor and for a member without a team", async () => {
+    expect(viewerSummary(await board(), null)).toBeNull();
+    expect(viewerSummary(await board(), "someone-else")).toBeNull();
+  });
+
+  it("describes the viewer's own team and the teams on either side of it", async () => {
+    const loaded = await board();
+    const [first, own, last] = loaded.rows;
+    expect(viewerSummary(loaded, "u1")).toEqual({
+      slug: own?.slug,
+      name: own?.name,
+      rank: 2,
+      rankLabel: "2",
+      isTied: false,
+      total: 4,
+      teamCount: 3,
+      movement: own?.movement,
+      ahead: { name: first?.name, gap: 2, others: 0 },
+      behind: { name: last?.name, gap: 2, others: 0 },
+      levelWith: [],
+    });
   });
 });
